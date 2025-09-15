@@ -8,4 +8,4 @@ name = "ppc_rs"
 crate-type = ["cdylib"]
 
 [dependencies]
-ppc-core = { path = "../core" }
+core = { path = "../core" }

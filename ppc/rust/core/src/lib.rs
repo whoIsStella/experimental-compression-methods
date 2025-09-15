@@ -3,7 +3,7 @@ pub struct Params { pub level:u32, pub window_kib:u32, pub quantum:u32 }
 #[derive(Clone, Copy)]
 pub enum Tok { Lit(u8), Match{ len:u32, dist:u32 } }
 
-pub fn encode_lz_comprez_out(x: &[u8], p: &Params) -> Vec<Tok> {
+pub fn encode_lz_comprez_out(x: &[u8], _p: &Params) -> Vec<Tok> {
     let n=x.len(); let m=n/2; let mut t=Vec::with_capacity(n);
     let mut step=0usize;
     loop {
@@ -54,11 +54,28 @@ pub fn wrap_container(payload:&[u8])->Vec<u8>{
     out.extend_from_slice(payload);
     out
 }
-pub fn unwrap_container(bs:&[u8])->Option<&[u8]>{
-    if bs.len()<12 {return None;}
-    if &bs[0..3]!=b"PP\x01" {return None;}
-    let mut lenb=[0u8;8]; lenb.copy_from_slice(&bs[4..12]);
-    let L = u64::from_le_bytes(lenb) as usize;
-    if 12+L>bs.len(){return None;}
-    Some(&bs[12..12+L])
+pub fn unwrap_container(bs: &[u8]) -> Option<&[u8]> {
+    const HEADER: usize = 12;
+
+    if bs.len() < HEADER { return None; }
+    if &bs[0..3] != b"PP\x01" { return None; }
+
+    let mut lenb = [0u8; 8];
+    lenb.copy_from_slice(&bs[4..12]);
+    let len = u64::from_le_bytes(lenb) as usize;
+
+    let end = HEADER.checked_add(len)?;
+    if end > bs.len() { return None; }
+
+    Some(&bs[HEADER..end])
 }
+
+
+// pub fn unwrap_container<const L: /* Type */>(bs:&[u8])->Option<&[u8]>{
+//     if bs.len()<12 {return None;}
+//     if &bs[0..3]!=b"PP\x01" {return None;}
+//     let mut lenb=[0u8;8]; lenb.copy_from_slice(&bs[4..12]);
+//     let L = u64::from_le_bytes(lenb) as usize;
+//     if 12+L>bs.len(){return None;}
+//     Some(&bs[12..12+l])
+// }
