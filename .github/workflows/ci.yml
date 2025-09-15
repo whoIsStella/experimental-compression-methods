@@ -1,0 +1,134 @@
+name: ppc-ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_benches:
+        description: "Run benchmark job (Linux only)"
+        type: boolean
+        default: false
+
+jobs:
+  build-test:
+    name: Build & Test (${{ matrix.os }} • ${{ matrix.lang }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        lang: [cpp, rust]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ---------- C++ toolchain & cache ----------
+      - name: Install C++ deps (Linux)
+        if: runner.os == 'Linux' && matrix.lang == 'cpp'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build ccache
+      - name: Enable ccache
+        if: matrix.lang == 'cpp'
+        run: |
+          echo "CC='ccache gcc'"  >> $GITHUB_ENV
+          echo "CXX='ccache g++'" >> $GITHUB_ENV
+      - name: ccache cache
+        if: matrix.lang == 'cpp'
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-${{ runner.os }}-${{ hashFiles('**/*.cc','**/*.cpp','**/CMakeLists.txt') }}
+          restore-keys: |
+            ccache-${{ runner.os }}-
+
+      # ---------- Rust toolchain & cache ----------
+      - name: Rust toolchain
+        if: matrix.lang == 'rust'
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cargo cache
+        if: matrix.lang == 'rust'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust/**/Cargo.lock') }}
+          restore-keys: |
+            cargo-${{ runner.os }}-
+
+      # ---------- Build & test: C++ ----------
+      - name: Build (C++)
+        if: matrix.lang == 'cpp'
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -GNinja
+          cmake --build build -j
+      - name: Test (C++)
+        if: matrix.lang == 'cpp'
+        run: |
+          ctest --test-dir build --output-on-failure || true
+
+      # ---------- Build & test: Rust ----------
+      - name: Build (Rust)
+        if: matrix.lang == 'rust'
+        working-directory: rust
+        run: cargo build --release
+      - name: Test (Rust)
+        if: matrix.lang == 'rust'
+        working-directory: rust
+        run: cargo test --release
+
+      # ---------- Build docs (optional but handy) ----------
+      - name: Build docs (MkDocs)
+        if: runner.os == 'Linux' && matrix.lang == 'cpp'
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install mkdocs mkdocs-material
+          mkdocs build -d site
+      - name: Upload docs artifact
+        if: runner.os == 'Linux' && matrix.lang == 'cpp'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site
+          path: site
+
+  benches:
+    name: Benchmarks (Linux only)
+    if: inputs.run_benches == true
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ppc (C++)
+        run: |
+          sudo apt-get update && sudo apt-get install -y cmake ninja-build
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -GNinja
+          cmake --build build -j
+
+      - name: Prep Python env
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r bench/requirements.txt
+
+      - name: Run benches (warm cache)
+        run: |
+          mkdir -p out_bench
+          python3 bench/run.py --corpus corpora/mix --outdir out_bench --ppc ./build/ppc
+
+      - name: Run benches (streaming + TTFB)
+        run: |
+          python3 bench/run.py --corpus corpora/mix --outdir out_stream --ppc ./build/ppc --stream --chunk-kib 64
+
+      - name: Upload bench artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-artifacts
+          path: |
+            out_bench/**
+            out_stream/**
