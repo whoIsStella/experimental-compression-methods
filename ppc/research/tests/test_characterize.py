@@ -99,3 +99,20 @@ class FamilyRegressionTests(unittest.TestCase):
                                                 min_match=3).phrase_equivalent_count
                          for k in (1, 2, 3)]
                 self.assertEqual(len(set(costs)), 1)
+
+    def test_three_phrase_savings_and_two_phrase_split_penalty(self):
+        for text, expected in ((b"ABAAAABBABAAB", (9, 6, 7)),
+                               (b"ABBAAAABBAABAB", (9, 6, 6)),
+                               (b"AABBABAABAAAB", (8, 6, 8))):
+            row = measure(text)
+            self.assertEqual((row['forward'], row['sequential'], row['split']), expected)
+
+    def test_maximum_anchor_occurrence_can_exclude_every_optimum(self):
+        for text, mode, profile_key in (("AAABAABA", "sequential", "seq_cost_by_anchor"),
+                                        ("ABAAAAB", "split", "split_cost_by_anchor")):
+            row = measure(text.encode())
+            seeds = [text[a:a+2] for a in range(len(text)-1)]
+            counts = [seeds.count(seed) for seed in seeds]
+            restricted = min(cost for cost, count in zip(row[profile_key], counts)
+                             if count == max(counts))
+            self.assertGreater(restricted, row[mode])

@@ -47,6 +47,11 @@ def controls(directory):
                 'max_occurrence_anchor_contains_an_optimum': density_hits,
                 'first_max_occurrence_miss': density_misses[0] if density_misses else None,
             }
+        split_winners = [r for r in rows.values() if r['split_gain'] > 0]
+        stats['split']['strict_forward_winners_with_two_nonempty_streams'] = sum(
+            r['split_work'] > r['split_span'] for r in split_winners)
+        stats['split']['strict_forward_winners_with_one_empty_stream'] = sum(
+            r['split_work'] == r['split_span'] for r in split_winners)
         result.append(stats)
     return result
 
