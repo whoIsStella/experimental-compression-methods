@@ -29,11 +29,11 @@ Reproduce from the repository root (use fresh output directories):
 PYTHONPATH=ppc/research python -m middle_out.characterize --max-length 16 --output-dir /tmp/r1-k2
 PYTHONPATH=ppc/research python -m middle_out.characterize --max-length 10 --anchor-length 1 --output-dir /tmp/r1-k1
 PYTHONPATH=ppc/research python -m middle_out.characterize --max-length 10 --anchor-length 3 --output-dir /tmp/r1-k3
-PYTHONPATH=ppc/research python -m middle_out.r1_followup --sweep-dir /tmp/r1-k2 --output /tmp/r1-followup.json
+PYTHONPATH=ppc/research python -m middle_out.r1_followup --sweep-dir /tmp/r1-k2 --output /tmp/r1-followup.json.gz
 PYTHONPATH=ppc/research python -m unittest discover -s ppc/research/tests -v
 ```
 
-`r1-followup.json` contains independent reversal/complement cost-profile
+`r1-followup.json.gz` contains independent reversal/complement cost-profile
 checks, comparison against the better of the two forward directions,
 anchor-occurrence controls, exact family probes, and full traces for all
 histogram witnesses and extrema. Family probes reach beyond the exhaustive
@@ -79,3 +79,7 @@ counts and maxima, and independently reparses all anchors of each length's
 extremal and gain/gap witnesses with explicit source enumeration. It does not
 independently reparse every raw row. `r1-verification.json` records the actual
 coverage and verifier source hashes.
+
+The full followup JSON is gzip-compressed to keep generated phrase traces out
+of the code-review diff. Decompression preserves the original JSON bytes; the
+followup command accepts either `.json` or `.json.gz` output paths.

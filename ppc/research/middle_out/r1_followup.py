@@ -115,7 +115,9 @@ def main():
     result = dict(configuration=provenance(2, 2, max(r['length'] for r in reports)),
                   controls=control_rows, families=families(),
                   witnesses=traces(sorted(strings, key=lambda s: (len(s), s))))
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    encoded = (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    args.output.write_bytes(gzip.compress(encoded, mtime=0)
+                            if args.output.suffix == '.gz' else encoded)
 
 
 if __name__ == '__main__':
