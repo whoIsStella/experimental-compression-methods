@@ -63,6 +63,67 @@ class MiddleOutReferenceTests(unittest.TestCase):
             middle.phrase_equivalent_count,
         )
 
+    def test_best_anchor_dominates_forward_when_anchor_fits_forced_literal_prefix(self):
+        # With min_match=anchor_length=2, the forward model cannot emit a
+        # match before two literal bytes exist. A prefix anchor can therefore
+        # simulate the forward parse at the same structural cost.
+        for n in range(2, 9):
+            for symbols in itertools.product(b"AB", repeat=n):
+                data = bytes(symbols)
+                forward = exact_forward_parse(data, min_match=2)
+                sequential = best_sequential_anchor(
+                    data,
+                    anchor_length=2,
+                    min_match=2,
+                )
+                split = best_split_anchor(
+                    data,
+                    anchor_length=2,
+                    min_match=2,
+                )
+                self.assertLessEqual(
+                    sequential.phrase_equivalent_count,
+                    forward.phrase_count,
+                )
+                self.assertLessEqual(
+                    split.phrase_equivalent_count,
+                    forward.phrase_count,
+                )
+
+    def test_smallest_known_binary_strict_improvement_witness(self):
+        data = b"ABBABA"
+        forward = exact_forward_parse(data, min_match=2)
+        sequential = best_sequential_anchor(
+            data,
+            anchor_length=2,
+            min_match=2,
+        )
+        split = best_split_anchor(
+            data,
+            anchor_length=2,
+            min_match=2,
+        )
+        self.assertEqual(forward.phrase_count, 5)
+        self.assertEqual(sequential.phrase_equivalent_count, 4)
+        self.assertEqual(split.phrase_equivalent_count, 4)
+
+    def test_midpoint_can_be_suboptimal(self):
+        data = b"AABAAB"
+        midpoint = midpoint_anchor_start(len(data), 2)
+        middle = exact_sequential_parse(
+            data,
+            anchor_start=midpoint,
+            anchor_length=2,
+            min_match=2,
+        )
+        best = best_sequential_anchor(
+            data,
+            anchor_length=2,
+            min_match=2,
+        )
+        self.assertEqual(middle.phrase_equivalent_count, 5)
+        self.assertEqual(best.phrase_equivalent_count, 4)
+
     def test_exhaustive_small_binary_strings_validate(self):
         for n in range(2, 7):
             for symbols in itertools.product(b"AB", repeat=n):
