@@ -83,3 +83,9 @@ coverage and verifier source hashes.
 The full followup JSON is gzip-compressed to keep generated phrase traces out
 of the code-review diff. Decompression preserves the original JSON bytes; the
 followup command accepts either `.json` or `.json.gz` output paths.
+
+`r1-publication.json` maps the original experiment commit SHAs to published
+equivalents with **identical Git trees**. Only unpublished author/committer
+metadata was recreated to use empty email fields. The experiment artifacts
+retain the actual run SHAs; use the mapping to inspect their equivalent
+source on GitHub. Existing remote history was not rewritten.

@@ -1,0 +1,36 @@
+{
+  "reason": "Only unpublished commit identity metadata was recreated; author and committer email fields are empty. Existing remote history is unchanged.",
+  "provenance": "Original experiment commit SHAs remain in artifacts. The corresponding published commit has the identical source tree, verified by Git tree SHA. Original commits remain on a local preservation branch.",
+  "commits": [
+    {
+      "original_run_commit": "e4a4e8f6d43e17053d882b96a2a3dc1dc4a8732d",
+      "published_equivalent_commit": "804e393c304e1fd34c517419fdcb3e4298dfe2d0",
+      "identical_tree_sha": "676b9610cc283fc65f83cd14f599d1bb59265487"
+    },
+    {
+      "original_run_commit": "6f3b07492e99a5e0e1403fac0d5544cedcb90fb1",
+      "published_equivalent_commit": "a4e0b075ae6aff07dd5dce76a6c706241fa7789c",
+      "identical_tree_sha": "5ebbf1a621a68ce364ec3eb3f0af3dc7c353cb35"
+    },
+    {
+      "original_run_commit": "4314c916bbc3af4b8897fc5950d8ecffa965e9b3",
+      "published_equivalent_commit": "4f348a2cb01bb7dd4055443f09406cd61fe5cebf",
+      "identical_tree_sha": "625bab5ac525ae485e6619946938a3c9264e4fd9"
+    },
+    {
+      "original_run_commit": "fda77be46f312ec2a5feeb2a566f34a2f57398d8",
+      "published_equivalent_commit": "2bcb3447764370e55bb20087ce922a7ca1775b03",
+      "identical_tree_sha": "a0966b2e7bc4bbcb61233320960582bebdfbff8b"
+    },
+    {
+      "original_run_commit": "7beaad459337ba064fee3204bfa1a6bc386dc30e",
+      "published_equivalent_commit": "54eabd9f1d20baec3445c01b6833f43f8d70b995",
+      "identical_tree_sha": "b62e38fae518abca4aeaa60fdf09067421d73200"
+    },
+    {
+      "original_run_commit": "037a1c39abdb9a05f55d75df38aebd35f023829a",
+      "published_equivalent_commit": "ef45a1e580baf799758cd0773ede0c92ea51fa14",
+      "identical_tree_sha": "7f30e2538ffc488ce2945bdec702acffba7b540c"
+    }
+  ]
+}
