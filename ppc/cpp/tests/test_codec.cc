@@ -32,7 +32,7 @@ int main() {
 
     const std::string text =
         "compression compression compression compression compression";
-    round_trip({text.begin(), text.end()});
+    round_trip(std::vector<std::uint8_t>(text.begin(), text.end()));
 
     std::vector<std::uint8_t> repeated(4096, 0x41);
     const auto encoded = ppc::encode_lz(
