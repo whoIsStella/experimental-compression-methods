@@ -231,3 +231,38 @@ Its job is to provide:
 - a correctness oracle for future fast implementations.
 
 Production-scale data belongs in heuristic parsers, not the exhaustive reference search.
+
+
+## 10. Prefix-simulation lemma
+
+Under the structural reference model, let the minimum match length be \(m\), and choose an anchor length \(k\) such that
+
+\[
+1 \le k \le m.
+\]
+
+In the forward control, positions before \(k\) cannot begin a match of length \(m\), because fewer than \(m\) decoded source bytes exist. Those first \(k\) bytes therefore cost \(k\) literal phrases.
+
+Choose the PPC-MO anchor to be the prefix
+
+\[
+A=T[0..k).
+\]
+
+The anchor is charged exactly \(k\) literal-equivalents. From that state, both MO-Sequential and MO-Split may keep the left side empty and reproduce every remaining forward phrase on the right frontier.
+
+Therefore:
+
+\[
+C^*_{MO\text{-}Seq,k}(T) \le C_F(T)
+\]
+
+and
+
+\[
+C^*_{MO\text{-}Split,k}(T) \le C_F(T).
+\]
+
+This is a property of the **structural phrase model**, not a compressed-byte theorem. A real wire format may add anchor metadata or encode phrases differently.
+
+Scientific consequence: comparing best-anchor PPC-MO against the forward phrase count is primarily a search for **strict improvements**, not a symmetric win/loss contest. Prefix-anchor cost should be reported explicitly as a control.
