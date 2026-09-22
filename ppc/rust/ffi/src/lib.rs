@@ -50,7 +50,7 @@ fn status(code: c_int, message: &'static [u8]) -> PpcStatus {
     }
 }
 
-unsafe fn input_slice(view: PpcView) -> Result<&'static [u8], PpcStatus> {
+unsafe fn input_slice<'a>(view: PpcView) -> Result<&'a [u8], PpcStatus> {
     if view.size == 0 {
         return Ok(&[]);
     }
