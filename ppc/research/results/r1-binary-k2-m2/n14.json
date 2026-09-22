@@ -1,0 +1,353 @@
+{
+  "alphabet": [
+    "A",
+    "B"
+  ],
+  "anchor_length": 2,
+  "commit_sha": "e4a4e8f6d43e17053d882b96a2a3dc1dc4a8732d",
+  "counts": {
+    "seq_better": 6956,
+    "seq_equal": 9428,
+    "seq_worse": 0,
+    "split_better": 4444,
+    "split_equal": 11940,
+    "split_worse": 0
+  },
+  "dirty": false,
+  "elapsed_seconds": 86.45932899200125,
+  "length": 14,
+  "max_length": 16,
+  "max_match": null,
+  "metadata_model": "n,k known; w=max(1,ceil(log2(n))); literal=1+8 bits; match=1+2w bits; MO raw anchor=8k+w; seq side=1 bit/extension; split stream-count=w bits. Rescore selected parses only.",
+  "metrics": {
+    "max_fixed_anchor_split_gap": {
+      "first_witness_by_value": {
+        "0": "AAAAABABABBBBB",
+        "1": "AAAAAAAAAAABAA",
+        "2": "AAAAAAAAAAAAAA",
+        "3": "AAAAAAAAABAAAB",
+        "4": "AAAAAABAAAAAAB",
+        "5": "AAAAABBBAAABBB"
+      },
+      "histogram": {
+        "0": 2,
+        "1": 862,
+        "2": 6268,
+        "3": 7640,
+        "4": 1584,
+        "5": 28
+      },
+      "max": 5,
+      "max_witness": "AAAAABBBAAABBB"
+    },
+    "seq_depth": {
+      "first_witness_by_value": {
+        "1": "AAAAAABAAABAAB",
+        "2": "AAAAAAAAAAAABA",
+        "3": "AAAAAAAAAAAAAA",
+        "4": "AAAAAAAAABAABA",
+        "5": "AAAAAAABBAABAB"
+      },
+      "histogram": {
+        "1": 1412,
+        "2": 9500,
+        "3": 4306,
+        "4": 1086,
+        "5": 80
+      },
+      "max": 5,
+      "max_witness": "AAAAAAABBAABAB"
+    },
+    "seq_fixed_representative_max_depth": {
+      "first_witness_by_value": {
+        "2": "AAAAAAAABBBBBA",
+        "3": "AAAAAAAAAAAAAA",
+        "4": "AAAAAAAAAAABAA",
+        "5": "AAAAAAAAABABBA",
+        "6": "AAAAABBABABAAB"
+      },
+      "histogram": {
+        "2": 304,
+        "3": 6840,
+        "4": 8398,
+        "5": 840,
+        "6": 2
+      },
+      "max": 6,
+      "max_witness": "AAAAABBABABAAB"
+    },
+    "seq_fixed_representative_max_switches": {
+      "first_witness_by_value": {
+        "2": "AAAAAAAAAAAAAA",
+        "3": "AAAAAAAAAAAAAB",
+        "4": "AAAAAAABAAABBA",
+        "5": "AAAAAAABAABBAB",
+        "6": "AAABABBBABBBAA"
+      },
+      "histogram": {
+        "2": 1580,
+        "3": 9864,
+        "4": 4254,
+        "5": 666,
+        "6": 20
+      },
+      "max": 6,
+      "max_witness": "AAABABBBABBBAA"
+    },
+    "seq_gain": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA",
+        "1": "AAAAAAAAABAABA",
+        "2": "AAAAAABBABAABA",
+        "3": "ABAAAABBABAABA"
+      },
+      "histogram": {
+        "0": 9428,
+        "1": 6128,
+        "2": 820,
+        "3": 8
+      },
+      "max": 3,
+      "max_witness": "ABAAAABBABAABA"
+    },
+    "seq_midpoint_regret": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA",
+        "1": "AAAAAAAAABAABA",
+        "2": "AAABBBAABBBABA"
+      },
+      "histogram": {
+        "0": 11706,
+        "1": 4674,
+        "2": 4
+      },
+      "max": 2,
+      "max_witness": "AAABBBAABBBABA"
+    },
+    "seq_prefix_gain": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA",
+        "1": "AAAAAAAAABAABA",
+        "2": "AAAAAABBABAABA",
+        "3": "ABAAAABBABAABA"
+      },
+      "histogram": {
+        "0": 9428,
+        "1": 6128,
+        "2": 820,
+        "3": 8
+      },
+      "max": 3,
+      "max_witness": "ABAAAABBABAABA"
+    },
+    "seq_saving_erased_by_metadata": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA",
+        "1": "AAAAAABBBABABA"
+      },
+      "histogram": {
+        "0": 16112,
+        "1": 272
+      },
+      "max": 1,
+      "max_witness": "AAAAAABBBABABA"
+    },
+    "seq_switches": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA",
+        "1": "AAAAAAAAABAAAB",
+        "2": "AAAAAAAAAAABAB",
+        "3": "AAAAAABBABABAA",
+        "4": "AAAAABBABABAAA",
+        "5": "AABBBBBBABBBAA"
+      },
+      "histogram": {
+        "0": 9780,
+        "1": 4774,
+        "2": 1526,
+        "3": 250,
+        "4": 46,
+        "5": 8
+      },
+      "max": 5,
+      "max_witness": "AABBBBBBABBBAA"
+    },
+    "split_depth": {
+      "first_witness_by_value": {
+        "1": "AAAAABAAABAAAB",
+        "2": "AAAAAAAAAABAAA",
+        "3": "AAAAAAAAAAAAAA",
+        "4": "AAAAAAAAABAABA",
+        "5": "AAAAAAABBAABAB"
+      },
+      "histogram": {
+        "1": 1242,
+        "2": 9848,
+        "3": 4622,
+        "4": 654,
+        "5": 18
+      },
+      "max": 5,
+      "max_witness": "AAAAAAABBAABAB"
+    },
+    "split_fixed_representative_max_depth": {
+      "first_witness_by_value": {
+        "2": "AAAAAAAAABBBBA",
+        "3": "AAAAAAAAAAAAAA",
+        "4": "AAAAAAAAAAABAA",
+        "5": "AAAAAAAABAABAB"
+      },
+      "histogram": {
+        "2": 2612,
+        "3": 10758,
+        "4": 2904,
+        "5": 110
+      },
+      "max": 5,
+      "max_witness": "AAAAAAAABAABAB"
+    },
+    "split_gain": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA",
+        "1": "AAAAAAAAABAABA",
+        "2": "AAAAABBAABBABA",
+        "3": "ABBAAAABBAABAB"
+      },
+      "histogram": {
+        "0": 11940,
+        "1": 4016,
+        "2": 426,
+        "3": 2
+      },
+      "max": 3,
+      "max_witness": "ABBAAAABBAABAB"
+    },
+    "split_gap": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA",
+        "1": "AAAAAAABBABAAB",
+        "2": "AAABBAABAAAABA"
+      },
+      "histogram": {
+        "0": 13504,
+        "1": 2842,
+        "2": 38
+      },
+      "max": 2,
+      "max_witness": "AAABBAABAAAABA"
+    },
+    "split_midpoint_regret": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAABAAA",
+        "1": "AAAAAAAAAAAAAA",
+        "2": "AAAAAAAABAAAAA",
+        "3": "AAAAAAABAAAAAA",
+        "4": "AAAAAABAAAAAAB",
+        "5": "AAAAABBAAAAABB"
+      },
+      "histogram": {
+        "0": 886,
+        "1": 3730,
+        "2": 6234,
+        "3": 4292,
+        "4": 1154,
+        "5": 88
+      },
+      "max": 5,
+      "max_witness": "AAAAABBAAAAABB"
+    },
+    "split_parallelism": {
+      "first_witness_by_value": {
+        "1": "AAAAAAAAAAAAAA",
+        "10/7": "AAAAABABBBBBAA",
+        "3/2": "AAAAAAAAAABBBA",
+        "4/3": "AAAAAAAAABBAAA",
+        "5/3": "AAAAABABABBBAA",
+        "6/5": "AAAAAAAAAAAAAB",
+        "7/5": "AAAAAAAAAAAABA",
+        "7/6": "AAAAAAABAAAABB",
+        "8/5": "AAAAAAAAAAABBA",
+        "8/7": "AAAAAAABBABABA",
+        "9/7": "AAAAAAABBBABAA",
+        "9/8": "AAAAAABBBABAAA"
+      },
+      "histogram": {
+        "1": 8014,
+        "10/7": 20,
+        "3/2": 1034,
+        "4/3": 1522,
+        "5/3": 70,
+        "6/5": 60,
+        "7/5": 454,
+        "7/6": 1364,
+        "8/5": 924,
+        "8/7": 1962,
+        "9/7": 464,
+        "9/8": 496
+      },
+      "max": "5/3",
+      "max_witness": "AAAAABABABBBAA"
+    },
+    "split_prefix_gain": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA",
+        "1": "AAAAAAAAABAABA",
+        "2": "AAAAABBAABBABA",
+        "3": "ABBAAAABBAABAB"
+      },
+      "histogram": {
+        "0": 11940,
+        "1": 4016,
+        "2": 426,
+        "3": 2
+      },
+      "max": 3,
+      "max_witness": "ABBAAAABBAABAB"
+    },
+    "split_saving_erased_by_metadata": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 16384
+      },
+      "max": 0,
+      "max_witness": "AAAAAAAAAAAAAA"
+    },
+    "split_span": {
+      "first_witness_by_value": {
+        "5": "AAAAAAAAAAAAAA",
+        "6": "AAAAAAAAAABBBA",
+        "7": "AAAAAAAAABAABA",
+        "8": "AAAAAAAAABBABA",
+        "9": "AAAAAABBBBBABA"
+      },
+      "histogram": {
+        "5": 1452,
+        "6": 4890,
+        "7": 5948,
+        "8": 3676,
+        "9": 418
+      },
+      "max": 9,
+      "max_witness": "AAAAAABBBBBABA"
+    }
+  },
+  "min_match": 2,
+  "model_version": "ppc-mo-unit-phrase-v1",
+  "platform": "Linux-7.0.9+parrot7-amd64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "raw_file": "n14.jsonl.gz",
+  "raw_sha256": "83b2e837c3bb31c4140f7e5f5c12853ea64cfdbd3a7bd4703de54e5abaede418",
+  "schema_version": 1,
+  "selection": "Existing BFS representative per anchor; existing best-anchor tie breaks. Secondary metrics are not globally optimized.",
+  "source_sha256": {
+    "ppc/research/middle_out/__init__.py": "e19ff1451a4dfa39e54e430d97afef4c76cb7383cebeb718ee9b7fa0ae729f2b",
+    "ppc/research/middle_out/characterize.py": "a76cd89bdcf5bb0eed7a6d7fbc3a53baa3654ade7d13e6f2c011f2148e40fa50",
+    "ppc/research/middle_out/cli.py": "fd9497c28aeb6adeaa866d1b01703c5621a93d989495d218a230a9892f6aa324",
+    "ppc/research/middle_out/exhaustive.py": "6290fa672906961e854330e5c8413b316208fabfb1a15d1d102d349305919378",
+    "ppc/research/middle_out/model.py": "497639e7781db675dd89ba30cf54ce00dfd5ca70930f0ee0902f81ca7cc8e9c0",
+    "ppc/research/middle_out/search.py": "37a38c3f4cb3f6025c0dd371b4c7b48895fdb38b3c823d1b1b7564adc5945e7d"
+  },
+  "strings": 16384
+}

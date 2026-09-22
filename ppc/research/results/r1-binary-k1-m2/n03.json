@@ -1,0 +1,222 @@
+{
+  "alphabet": [
+    "A",
+    "B"
+  ],
+  "anchor_length": 1,
+  "commit_sha": "6f3b07492e99a5e0e1403fac0d5544cedcb90fb1",
+  "counts": {
+    "seq_better": 0,
+    "seq_equal": 8,
+    "seq_worse": 0,
+    "split_better": 0,
+    "split_equal": 8,
+    "split_worse": 0
+  },
+  "dirty": true,
+  "elapsed_seconds": 0.0035085580311715603,
+  "length": 3,
+  "max_length": 10,
+  "max_match": null,
+  "metadata_model": "n,k known; w=max(1,ceil(log2(n))); literal=1+8 bits; match=1+2w bits; MO raw anchor=8k+w; seq side=1 bit/extension; split stream-count=w bits. Rescore selected parses only.",
+  "metrics": {
+    "max_fixed_anchor_split_gap": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "seq_depth": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "seq_fixed_representative_max_depth": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "seq_fixed_representative_max_switches": {
+      "first_witness_by_value": {
+        "1": "AAA"
+      },
+      "histogram": {
+        "1": 8
+      },
+      "max": 1,
+      "max_witness": "AAA"
+    },
+    "seq_gain": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "seq_midpoint_regret": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "seq_prefix_gain": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "seq_saving_erased_by_metadata": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "seq_switches": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "split_depth": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "split_fixed_representative_max_depth": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "split_gain": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "split_gap": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "split_midpoint_regret": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "split_parallelism": {
+      "first_witness_by_value": {
+        "3/2": "AAA"
+      },
+      "histogram": {
+        "3/2": 8
+      },
+      "max": "3/2",
+      "max_witness": "AAA"
+    },
+    "split_prefix_gain": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "split_saving_erased_by_metadata": {
+      "first_witness_by_value": {
+        "0": "AAA"
+      },
+      "histogram": {
+        "0": 8
+      },
+      "max": 0,
+      "max_witness": "AAA"
+    },
+    "split_span": {
+      "first_witness_by_value": {
+        "2": "AAA"
+      },
+      "histogram": {
+        "2": 8
+      },
+      "max": 2,
+      "max_witness": "AAA"
+    }
+  },
+  "min_match": 2,
+  "model_version": "ppc-mo-unit-phrase-v1",
+  "platform": "Linux-7.0.9+parrot7-amd64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "raw_file": "n03.jsonl.gz",
+  "raw_sha256": "7feb11b3c2ad833103160ccc4291beb3f691ebff7b0094be2b2802a4022981d5",
+  "schema_version": 1,
+  "selection": "Existing BFS representative per anchor; existing best-anchor tie breaks. Secondary metrics are not globally optimized.",
+  "source_sha256": {
+    "ppc/research/middle_out/__init__.py": "e19ff1451a4dfa39e54e430d97afef4c76cb7383cebeb718ee9b7fa0ae729f2b",
+    "ppc/research/middle_out/characterize.py": "a76cd89bdcf5bb0eed7a6d7fbc3a53baa3654ade7d13e6f2c011f2148e40fa50",
+    "ppc/research/middle_out/cli.py": "fd9497c28aeb6adeaa866d1b01703c5621a93d989495d218a230a9892f6aa324",
+    "ppc/research/middle_out/exhaustive.py": "6290fa672906961e854330e5c8413b316208fabfb1a15d1d102d349305919378",
+    "ppc/research/middle_out/model.py": "497639e7781db675dd89ba30cf54ce00dfd5ca70930f0ee0902f81ca7cc8e9c0",
+    "ppc/research/middle_out/r1_followup.py": "1143f3b4d16db647143f5ee1c61188a8dbc5a63abf3ad623384376b1a47c971d",
+    "ppc/research/middle_out/search.py": "37a38c3f4cb3f6025c0dd371b4c7b48895fdb38b3c823d1b1b7564adc5945e7d"
+  },
+  "strings": 8
+}

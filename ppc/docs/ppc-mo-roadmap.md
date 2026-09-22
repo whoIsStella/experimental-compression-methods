@@ -11,12 +11,12 @@
 
 ## R1: characterize the model
 
-- [ ] Sweep all binary strings to the largest practical exact length.
-- [ ] Save witnesses where middle-out beats, ties, and loses to forward parsing.
-- [ ] Find smallest strings where midpoint anchor is suboptimal.
-- [ ] Measure the gap between MO-Sequential and MO-Split.
-- [ ] Search for families that maximize reference depth.
-- [ ] Form conjectures about worst-case phrase-count separation.
+- [x] Complete a bounded binary sweep through length 16 (`k=m=2`), with per-length timings and raw artifacts.
+- [x] Save wins and ties; preserve losses in the `k=3,m=2` sensitivity control.
+- [x] Find the smallest midpoint failure (`AAAA`) and prove an unbounded unary midpoint-split penalty.
+- [x] Measure best-anchor and same-anchor sequential/split gaps.
+- [x] Record representative depth extremizers and probe unary/repeated families; global depth optimality remains open.
+- [x] State a falsifiable two-frontier family conjecture; general separation bounds remain open.
 
 ## R2: heuristic parser
 

@@ -1,0 +1,145 @@
+{
+  "commit_sha": "fda77be46f312ec2a5feeb2a566f34a2f57398d8",
+  "elapsed_seconds": 9.7063700259896,
+  "independent_anchor_profiles_checked": 2484,
+  "inputs": {
+    "r1-binary-k1-m2/n01.json": {
+      "independent_witnesses": 1,
+      "raw_sha256": "215c0eb00a5998ca1e507240320da9be0019ad9afad85149fc0543aa6db1cfde"
+    },
+    "r1-binary-k1-m2/n02.json": {
+      "independent_witnesses": 1,
+      "raw_sha256": "6a491a7d3ccb761534e8eca887cf770bc6407f7651b6b06cae7b665bc68ed0ff"
+    },
+    "r1-binary-k1-m2/n03.json": {
+      "independent_witnesses": 1,
+      "raw_sha256": "7feb11b3c2ad833103160ccc4291beb3f691ebff7b0094be2b2802a4022981d5"
+    },
+    "r1-binary-k1-m2/n04.json": {
+      "independent_witnesses": 2,
+      "raw_sha256": "6516150dd510e18d9bc1a4c493d7b01b982c1d3919c8137ecf4de9bdf4b588ca"
+    },
+    "r1-binary-k1-m2/n05.json": {
+      "independent_witnesses": 3,
+      "raw_sha256": "fbb4164856f4cbcc0b956d1f29c59629f21accea96b1ee007b6d93fa2138db07"
+    },
+    "r1-binary-k1-m2/n06.json": {
+      "independent_witnesses": 6,
+      "raw_sha256": "00828995bc64ffae51078d88690155bba0c3286badfbe9789b106c3775ca0b0e"
+    },
+    "r1-binary-k1-m2/n07.json": {
+      "independent_witnesses": 7,
+      "raw_sha256": "3ac53dba9adea738cd96f8a8f761e0b634db318510a760d7ef0ffeb787e33d94"
+    },
+    "r1-binary-k1-m2/n08.json": {
+      "independent_witnesses": 11,
+      "raw_sha256": "2767d0d9eff1d43a32e5f81602795929852d49512916efacdfae0f6061706ee0"
+    },
+    "r1-binary-k1-m2/n09.json": {
+      "independent_witnesses": 10,
+      "raw_sha256": "0ddc297dfa442f0f14dd8d7429cc1d4fd2de3f17cf3c487060e765c4fee9a88b"
+    },
+    "r1-binary-k1-m2/n10.json": {
+      "independent_witnesses": 13,
+      "raw_sha256": "bafeb404d48360d8b8105129de1016a26322c44752d09d2ee509286f356d48ca"
+    },
+    "r1-binary-k2-m2/n02.json": {
+      "independent_witnesses": 1,
+      "raw_sha256": "b6fbe41e4a7ef917ae55acdc1636ba2246f483f41dec4b2c13557e1cf464ed17"
+    },
+    "r1-binary-k2-m2/n03.json": {
+      "independent_witnesses": 1,
+      "raw_sha256": "1a3d3580d3baef11c9fdef1b5de462457d8a69ce7d9cfabd2f0d4438337a62f2"
+    },
+    "r1-binary-k2-m2/n04.json": {
+      "independent_witnesses": 2,
+      "raw_sha256": "f828997d0884559deeee3f89f8247d5daee3a934e9819d29b464fbbf9c67d7b6"
+    },
+    "r1-binary-k2-m2/n05.json": {
+      "independent_witnesses": 4,
+      "raw_sha256": "3adcc50388ae684d4e0a16ca6943dd043aa6d82f2baaab112fbda3ebdfd09956"
+    },
+    "r1-binary-k2-m2/n06.json": {
+      "independent_witnesses": 7,
+      "raw_sha256": "c2149f9311d139e5d13f656a3d1a98b51d2890a11527a1787753f9e9f9461c82"
+    },
+    "r1-binary-k2-m2/n07.json": {
+      "independent_witnesses": 7,
+      "raw_sha256": "d94cb25121088069b9753e26ef77c6423d15997a0fc5e454e35428617c0fded6"
+    },
+    "r1-binary-k2-m2/n08.json": {
+      "independent_witnesses": 11,
+      "raw_sha256": "856e0e195c86672e8a0bc1b5d334ad29fb1cb3f28a89c14bc37cd2562b4d6cf9"
+    },
+    "r1-binary-k2-m2/n09.json": {
+      "independent_witnesses": 11,
+      "raw_sha256": "92b22c0007092257cd34a573b9d4d198d15e5176ec5d45d896c40427c56ed9ce"
+    },
+    "r1-binary-k2-m2/n10.json": {
+      "independent_witnesses": 14,
+      "raw_sha256": "e078b8107ea4a27b0da3227e4b3161181abea6909dd947505106e069ef372d4d"
+    },
+    "r1-binary-k2-m2/n11.json": {
+      "independent_witnesses": 15,
+      "raw_sha256": "bb2396e632601c4e8f45c791e436465ac73b25c1844f73193b0d125ce18486de"
+    },
+    "r1-binary-k2-m2/n12.json": {
+      "independent_witnesses": 15,
+      "raw_sha256": "3d52397cc94e70619e21d7b448d35db469f6c8f45e218f44a0b599e61779fabc"
+    },
+    "r1-binary-k2-m2/n13.json": {
+      "independent_witnesses": 16,
+      "raw_sha256": "d58d5290f80d42a99b979696d3374b526ab2f8aab8bc80639d7679cc2e1e532b"
+    },
+    "r1-binary-k2-m2/n14.json": {
+      "independent_witnesses": 19,
+      "raw_sha256": "83b2e837c3bb31c4140f7e5f5c12853ea64cfdbd3a7bd4703de54e5abaede418"
+    },
+    "r1-binary-k2-m2/n15.json": {
+      "independent_witnesses": 19,
+      "raw_sha256": "4f966e495cb767fa15bc9d3456d20c401a536eb920d88ec7c468f8cf6b210ba0"
+    },
+    "r1-binary-k2-m2/n16.json": {
+      "independent_witnesses": 19,
+      "raw_sha256": "a0c9ba6086c987cd6fd3c7c5c9bc5ea6c6828fe5696f529e7d430853f4819cc4"
+    },
+    "r1-binary-k3-m2/n03.json": {
+      "independent_witnesses": 1,
+      "raw_sha256": "bec70dfe2168f20df24514ef3c21cd004fc380003908415275264e471e51b1f4"
+    },
+    "r1-binary-k3-m2/n04.json": {
+      "independent_witnesses": 2,
+      "raw_sha256": "95a1ac3c264c3fc73634f806ff208c3a78f619aae3cf6a505a5f056c7aa2dded"
+    },
+    "r1-binary-k3-m2/n05.json": {
+      "independent_witnesses": 3,
+      "raw_sha256": "b51ed877d647e6e2331f4da5137f0e0e93c2f9c0f601f6af3b45945100ef01bc"
+    },
+    "r1-binary-k3-m2/n06.json": {
+      "independent_witnesses": 6,
+      "raw_sha256": "70272539e2704f34c182f4fc897894f29ae76ad6a9e9b836f1499527358e2cd4"
+    },
+    "r1-binary-k3-m2/n07.json": {
+      "independent_witnesses": 10,
+      "raw_sha256": "687620109f05ed8be82966c41a9d2f872086e3449733681da83cea841be41316"
+    },
+    "r1-binary-k3-m2/n08.json": {
+      "independent_witnesses": 11,
+      "raw_sha256": "ce19d138159df9dab0f1494b4a3be885c726c0f847371a3fc003a8e86fffcf7b"
+    },
+    "r1-binary-k3-m2/n09.json": {
+      "independent_witnesses": 14,
+      "raw_sha256": "2e0d57e2ead0cf62191c4300415c1f99e0db90610984213f4295d02d19e214ef"
+    },
+    "r1-binary-k3-m2/n10.json": {
+      "independent_witnesses": 14,
+      "raw_sha256": "8fcee368f4e89390e9ca8b535f44c4713ffb33e1cd1db70caebeb9bec3ccb99f"
+    }
+  },
+  "raw_rows_checked": 135154,
+  "scope": "All raw hashes, enumeration coverage, histograms, counts and first witnesses; independent explicit-source recurrence for every anchor of per-length extrema and gain/gap witnesses. Not all rows independently reparsed.",
+  "verification_source_sha256": {
+    "test_middle_out_oracle.py": "934423b233e08a9d01fccbcc7c8287716330c5c124cb11a06a2b852d9dd7a3ff",
+    "verify_r1_results.py": "63eb4fbe2ad4f960fda72e3d3dc0cd4c8492be03989e824b634a6e4f5a453628"
+  }
+}
