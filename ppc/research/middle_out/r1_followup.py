@@ -56,7 +56,7 @@ def families():
         ('unary', lambda r: b'A' * r, range(2, 34)),
         ('alternating', lambda r: b'AB' * r, range(2, 17)),
         ('repeated_witness', lambda r: b'ABBABA' * r, range(1, 9)),
-        ('two_frontier_seed', lambda r: b'ABB' + b'AB' * r + b'AAB', range(1, 25)),
+        ('two_frontier_seed', lambda r: b'ABB' + b'AB' * r + b'AAB', (*range(1, 25), 31, 32, 33)),
         ('interior_seed_control', lambda r: b'AAB' + b'ABA' * r, range(1, 13)),
         ('mirrored_control', lambda r: b'AB' * r + b'BA' * r, range(1, 9)),
     )
@@ -92,13 +92,23 @@ def main():
     if args.output.exists():
         parser.error('refusing to overwrite existing results')
     reports = [json.loads(p.read_text()) for p in sorted(args.sweep_dir.glob('n*.json'))]
+    if not reports or any(r['anchor_length'] != 2 or r['min_match'] != 2 for r in reports):
+        parser.error('followup requires a completed k=2,m=2 sweep')
+    if [r['length'] for r in reports] != list(range(2, reports[0]['max_length'] + 1)):
+        parser.error('sweep has missing or incomplete lengths')
+    control_rows = controls(args.sweep_dir)
     strings = {'AAAA', 'ABBABA', 'ABBABAAB', 'ABBABABAAB', 'AABBABAABA'}
     for report in reports:
         for metric in report['metrics'].values():
             strings.add(metric['max_witness'])
             strings.update(metric['first_witness_by_value'].values())
+    for row in control_rows:
+        for mode in ('sequential', 'split'):
+            for key in ('first_both_direction_witness', 'first_max_occurrence_miss'):
+                if row[mode][key] is not None:
+                    strings.add(row[mode][key])
     result = dict(configuration=provenance(2, 2, max(r['length'] for r in reports)),
-                  controls=controls(args.sweep_dir), families=families(),
+                  controls=control_rows, families=families(),
                   witnesses=traces(sorted(strings, key=lambda s: (len(s), s))))
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
 

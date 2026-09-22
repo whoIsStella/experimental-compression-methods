@@ -71,3 +71,31 @@ class FamilyRegressionTests(unittest.TestCase):
     def test_dominance_requires_anchor_assumption(self):
         row = measure(b"AAAA", k=4, minimum=2)
         self.assertEqual((row['forward'], row['sequential'], row['split']), (3, 4, 4))
+
+
+    def test_shorter_anchor_can_hurt_split_but_not_sequential(self):
+        small = measure(b"ABBABABAAB", k=1)
+        large = measure(b"ABBABABAAB", k=2)
+        self.assertEqual(small['sequential'], large['sequential'])
+        self.assertEqual((small['split'], large['split']), (7, 6))
+
+    def test_observed_two_frontier_family(self):
+        # Finite regression domain, not a proof of the family conjecture.
+        for r, costs in ((1, (6, 5, 6)), (2, (7, 6, 6)),
+                         (3, (7, 6, 7)), (4, (8, 7, 7)), (8, (9, 8, 8))):
+            row = measure(b"ABB" + b"AB" * r + b"AAB")
+            self.assertEqual((row['forward'], row['sequential'], row['split']), costs)
+
+    def test_metadata_can_erase_a_strict_phrase_saving(self):
+        row = measure(b"AAAAABBBABABA")
+        self.assertEqual((row['forward'], row['sequential']), (10, 9))
+        self.assertEqual((row['metadata_forward_bits'], row['metadata_seq_bits']), (90, 90))
+        self.assertEqual(row['seq_saving_erased_by_metadata'], 1)
+
+    def test_sequential_anchor_length_invariance_min_match_three(self):
+        for n in range(3, 9):
+            for symbols in itertools.product(b"AB", repeat=n):
+                costs = [best_sequential_anchor(bytes(symbols), anchor_length=k,
+                                                min_match=3).phrase_equivalent_count
+                         for k in (1, 2, 3)]
+                self.assertEqual(len(set(costs)), 1)

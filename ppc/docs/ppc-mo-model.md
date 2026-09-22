@@ -266,3 +266,64 @@ C^*_{MO\text{-}Split,k}(T) \le C_F(T).
 This is a property of the **structural phrase model**, not a compressed-byte theorem. A real wire format may add anchor metadata or encode phrases differently.
 
 Scientific consequence: comparing best-anchor PPC-MO against the forward phrase count is primarily a search for **strict improvements**, not a symmetric win/loss contest. Prefix-anchor cost should be reported explicitly as a control.
+
+## 11. Exactness and secondary metrics
+
+The BFS oracle minimizes **phrase count only**. It retains the first discovered
+path per decoded interval and the first matching source position per target.
+`best_*_anchor` then applies its documented tie breaks to one representative
+per anchor. Its depth and switch preferences do not optimize those quantities
+across all cost-optimal parses. Reported maxima over selected representatives
+are witnessed values, not worst-case bounds over the full parse space.
+
+Split span is minimized among cost-optimal split anchors: at a fixed anchor the
+two independent streams each have minimum phrase count, fixing their lengths.
+This does not minimize span across higher-cost parses, nor globally optimize
+reference depth. None of these metrics measures execution time.
+
+## 12. Anchor-length invariance for MO-Sequential
+
+**Model property, with a direct proof (not machine-formalized).** For
+`1 <= k <= min(m,n)`, optimal MO-Sequential cost is independent of `k`.
+If `n < m`, no match can execute and every parse costs `n`. Otherwise, before
+the decoded interval reaches length `m`, all extensions must be literals:
+there is not enough decoded source data for a match. Replace this initial
+literal phase by its length-`m` interval as the raw anchor; its cost is still
+`m`. Conversely, start with any length-`k` subinterval of a length-`m` anchor
+and add literals until that anchor exists, again paying `m`. Subsequent
+sequential phrases have exactly the same permitted sources.
+
+This proof does **not** apply to MO-Split: a literal produced by one stream
+cannot become shared anchor data for the other. `ABBABABAAB` with `m=2` has
+best split costs 7 for `k=1` and 6 for `k=2`.
+
+## 13. Unary family and an unbounded midpoint split penalty
+
+**Model properties, with direct proofs (not machine-formalized).** Assume
+`k=m=2`, no maximum match length, and unary input `A^n`, `n>=2`.
+An extension can at most double the amount of known data. Thus every parse
+needs at least `ceil(log2(n/2))` extensions. A prefix anchor attains this bound
+on unary data by doubling and then copying the remainder (or a one-byte
+literal). Consequently
+
+```
+C_F(A^n) = C*_Seq,2(A^n) = C*_Split,2(A^n) = 1 + ceil(log2(n)).
+```
+
+For a fixed split anchor starting at `a`, each stream has a separate doubling
+bound, independently attainable on unary data:
+
+```
+C_Split(A^n,a) = 2 + ceil(log2((a+2)/2)) + ceil(log2((n-a)/2)).
+```
+
+For `n=2^q`, `q>=2`, the midpoint is `a=2^(q-1)-1`. Both ceiling terms equal
+`q-1`, so midpoint cost is `2q`, whereas best cost is `q+1`. Midpoint split
+regret is therefore `q-1`, which is unbounded even on unary inputs.
+
+Moreover, every cost-optimal split parse of `A^(2^q)` grows only one side.
+With `p` left and `t` right extensions it can cover at most
+`2*(2^p + 2^t - 1)` bytes. The optimal budget is `p+t=q-1`. For `q>=3`, requiring
+both `p,t>=1` limits coverage to at most `2^(q-1)+2 < 2^q`; for `q=2` there is
+only one extension. Thus its structural parallelism is exactly 1. This is a
+cost-versus-parallelism conflict, not a decoder runtime measurement.
