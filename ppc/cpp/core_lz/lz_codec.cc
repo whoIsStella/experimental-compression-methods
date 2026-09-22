@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
+#include <limits>
 #include <stdexcept>
 #include <unordered_map>
 #include <vector>
@@ -165,7 +167,7 @@ bool decode_lz(
     }
 
     const std::uint64_t expected64 = read_u64(data + 4);
-    if (expected64 > static_cast<std::uint64_t>(SIZE_MAX)) {
+    if (expected64 > static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max())) {
         return fail("decoded size is too large");
     }
     const std::size_t expected = static_cast<std::size_t>(expected64);
