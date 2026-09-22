@@ -8,13 +8,23 @@ The research question is:
 
 ## Hypotheses
 
-### H1: middle-out can change the parse structure
+### H1: a non-prefix anchor can strictly improve the structural parse
 
-There exist inputs for which, at the same literal-equivalent accounting, an optimally anchored MO-Sequential parse uses fewer phrases than the forward structural control.
+For anchor lengths no larger than the minimum match length, the prefix-simulation lemma gives
 
-This is existential, not universal.
+\[
+C^*_{MO,k}(T) \le C_F(T).
+\]
 
-A useful negative result is also possible: the restriction may usually cost phrases.
+So "not worse than forward" is not an empirical hypothesis in this structural model.
+
+The empirical question is whether allowing a non-prefix anchor produces a **strict reduction**:
+
+\[
+C^*_{MO,k}(T) < C_F(T).
+\]
+
+Measure the frequency and magnitude of strict improvements, and retain the smallest witness strings. Also report the prefix-anchor parse separately so the gain from anchor placement is visible.
 
 ### H2: anchor choice matters
 
