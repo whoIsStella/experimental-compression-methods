@@ -43,6 +43,9 @@ def main() -> None:
         worst_seq_gap = None
         worst_split_gap = None
         biggest_anchor_gain = None
+        biggest_prefix_gain = None
+        strict_sequential_witness = None
+        strict_split_witness = None
 
         for symbols in itertools.product(b"AB", repeat=n):
             data = bytes(symbols)
@@ -54,6 +57,13 @@ def main() -> None:
             )
             split = best_split_anchor(
                 data,
+                anchor_length=args.anchor_length,
+                min_match=args.min_match,
+            )
+
+            prefix_parse = exact_sequential_parse(
+                data,
+                anchor_start=0,
                 anchor_length=args.anchor_length,
                 min_match=args.min_match,
             )
@@ -72,6 +82,10 @@ def main() -> None:
                 midpoint_parse.phrase_equivalent_count
                 - sequential.phrase_equivalent_count
             )
+            prefix_gain = (
+                prefix_parse.phrase_equivalent_count
+                - sequential.phrase_equivalent_count
+            )
 
             counts[
                 "seq_better" if seq_delta < 0 else "seq_equal" if seq_delta == 0 else "seq_worse"
@@ -79,6 +93,21 @@ def main() -> None:
             counts[
                 "split_better" if split_delta < 0 else "split_equal" if split_delta == 0 else "split_worse"
             ] += 1
+
+            if seq_delta < 0 and strict_sequential_witness is None:
+                strict_sequential_witness = {
+                    "string": witness(data),
+                    "forward": forward.phrase_count,
+                    "mo": sequential.phrase_equivalent_count,
+                    "anchor": sequential.anchor_start,
+                }
+            if split_delta < 0 and strict_split_witness is None:
+                strict_split_witness = {
+                    "string": witness(data),
+                    "forward": forward.phrase_count,
+                    "mo": split.phrase_equivalent_count,
+                    "anchor": split.anchor_start,
+                }
 
             seq_candidate = {
                 "gap": seq_delta,
@@ -112,6 +141,16 @@ def main() -> None:
             if biggest_anchor_gain is None or anchor_gain > biggest_anchor_gain["gain"]:
                 biggest_anchor_gain = anchor_candidate
 
+            prefix_candidate = {
+                "gain": prefix_gain,
+                "string": witness(data),
+                "prefix_cost": prefix_parse.phrase_equivalent_count,
+                "best_cost": sequential.phrase_equivalent_count,
+                "best_anchor": sequential.anchor_start,
+            }
+            if biggest_prefix_gain is None or prefix_gain > biggest_prefix_gain["gain"]:
+                biggest_prefix_gain = prefix_candidate
+
         report["lengths"].append(
             {
                 "length": n,
@@ -120,6 +159,9 @@ def main() -> None:
                 "worst_sequential_gap": worst_seq_gap,
                 "worst_split_gap": worst_split_gap,
                 "biggest_anchor_gain": biggest_anchor_gain,
+                "biggest_prefix_gain": biggest_prefix_gain,
+                "first_strict_sequential_witness": strict_sequential_witness,
+                "first_strict_split_witness": strict_split_witness,
             }
         )
 
