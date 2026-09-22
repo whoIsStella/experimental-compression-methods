@@ -4,6 +4,25 @@ Experimental lossless-compression work with matched C++ and Rust implementations
 
 The current codec is a **baseline**, not a novelty claim. It exists so future parser, entropy-coding, SIMD, streaming, and parallelization experiments have a trustworthy reference implementation to beat.
 
+## Main research track: PPC-MO
+
+The central research question is **monotone middle-out dictionary compression**.
+
+PPC-MO starts from a raw anchor interval and grows the decoded region outward. Match sources must already be decoded, so reference cycles are impossible by construction.
+
+Two reference models are being studied:
+
+- **MO-Sequential**: either frontier may grow and may reference any byte already inside the decoded interval.
+- **MO-Split**: left and right streams share the anchor but otherwise remain independent, giving clean two-way structural parallelism.
+
+The exact Python reference implementation is intentionally slow. It exists to find optimal small-input parses, optimal anchors, counterexamples, and ground-truth witnesses before we write fast heuristics.
+
+See:
+
+- [PPC-MO model](ppc/docs/ppc-mo-model.md)
+- [Experiment program](ppc/docs/ppc-mo-experiments.md)
+- [Research roadmap](ppc/docs/ppc-mo-roadmap.md)
+
 ## Current milestone: PPC1
 
 PPC1 is a deterministic LZ-style byte format.
@@ -124,3 +143,33 @@ The baseline gives us somewhere honest to experiment from:
 The earlier middle-out parsing idea remains interesting, but it needs an explicit reversible representation and a measured advantage over the forward baseline before it belongs in the codec.
 
 See [format.md](ppc/docs/format.md) and [research-notes.md](ppc/docs/research-notes.md).
+
+
+## Exact middle-out research tools
+
+From `ppc/`:
+
+```bash
+PYTHONPATH=research python3 -m unittest discover -s research/tests -v
+```
+
+Analyze a small slice of a file with exact search:
+
+```bash
+PYTHONPATH=research python3 -m middle_out.cli \
+  path/to/input.bin \
+  --offset 0 \
+  --length 48 \
+  --anchor-length 4
+```
+
+Exhaustively enumerate short binary strings:
+
+```bash
+PYTHONPATH=research python3 -m middle_out.exhaustive \
+  --max-length 8 \
+  --anchor-length 2 \
+  --min-match 2
+```
+
+Exact search is a correctness/theory tool. It is not intended for production-size inputs.
