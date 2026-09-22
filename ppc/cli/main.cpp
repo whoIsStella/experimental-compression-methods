@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -90,10 +91,10 @@ int main(int argc, char** argv) {
             return 1;
         }
 
-        const std::vector<std::uint8_t> output(
-            out.data,
-            out.data + out.size
-        );
+        std::vector<std::uint8_t> output;
+        if (out.size != 0) {
+            output.assign(out.data, out.data + out.size);
+        }
         ppc_free(out.data);
         write_all(argv[3], output);
     } catch (const std::exception& error) {
