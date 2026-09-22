@@ -1,52 +1,114 @@
-#include "cpp/core_lz/comprez_out_lz.h"
-#include "cpp/entropy/rans_stub.h"
-#include "cpp/container/container.h"
+#include "core_lz/lz_codec.h"
 #include "ppc/ppc.h"
-#include <vector>
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <cstring>
-// using namespace ppc;
+#include <new>
+#include <string>
+#include <vector>
+
+namespace {
+
+ppc_status_t copy_to_output(
+    const std::vector<std::uint8_t>& source,
+    ppc_buffer_t* out
+) {
+    if (out == nullptr) {
+        return {PPC_BADARG, "output is null"};
+    }
+
+    if (out->data == nullptr) {
+        out->data = static_cast<std::uint8_t*>(
+            ppc_malloc(static_cast<std::uint64_t>(source.size()))
+        );
+        if (out->data == nullptr && !source.empty()) {
+            return {PPC_NOMEM, "allocation failed"};
+        }
+        out->capacity = source.size();
+    } else if (out->capacity < source.size()) {
+        out->size = source.size();
+        return {PPC_NOMEM, "output buffer too small"};
+    }
+
+    if (!source.empty()) {
+        std::memcpy(out->data, source.data(), source.size());
+    }
+    out->size = source.size();
+    return {PPC_OK, "ok"};
+}
+
+}  // namespace
 
 extern "C" {
 
-void* ppc_malloc(uint64_t n){ return ::operator new[](n, std::nothrow); }
-void  ppc_free(void* p){ ::operator delete[](p); }
-
-const char* ppc_version(){ return "ppc 0.1"; }
-const char* ppc_impl(){ return "cpp:lz"; }
-
-ppc_status_t ppc_encode(ppc_view_t in, ppc_buf_t* out, const ppc_params_t* params){
-  if (!out || !in.data) return {PPC_BADARG, "bad args"};
-  Params P; if (params){ P.level=(int)params->level; P.window_kib=(int)params->window_kib; P.quantum=(int)params->quantum; }
-  auto T  = encode_lz_comprez_out(in.data, (size_t)in.size, P);
-  auto bs = rans_encode_stub(T);
-  auto framed = wrap_container(bs);
-  if (!out->data || out->capacity < framed.size()){
-    out->data = (uint8_t*)ppc_malloc(framed.size());
-    if(!out->data) return {PPC_NOMEM,"alloc failed"};
-    out->capacity = framed.size();
-  }
-  std::memcpy(out->data, framed.data(), framed.size());
-  out->size = framed.size();
-  return {PPC_OK, "ok"};
+void* ppc_malloc(std::uint64_t n) {
+    if (n == 0) {
+        return nullptr;
+    }
+    return ::operator new[](static_cast<std::size_t>(n), std::nothrow);
 }
 
-ppc_status_t ppc_decode(ppc_view_t in, ppc_buf_t* out){
-  if (!out || !in.data) return {PPC_BADARG,"bad args"};
-  const uint8_t* payload=nullptr; size_t plen=0;
-  if (!unwrap_container(in.data, (size_t)in.size, &payload, &plen))
-    return {PPC_ERR,"bad container"};
-  auto T = rans_decode_stub(payload, plen);
-  // NOTE: stub can't reconstruct original order; we output token literals.
-  std::vector<uint8_t> raw; raw.reserve(T.size());
-  for (auto &t: T) if (t.type==Token::Lit) raw.push_back(t.lit);
-  if (!out->data || out->capacity < raw.size()){
-    out->data = (uint8_t*)ppc_malloc(raw.size());
-    if(!out->data) return {PPC_NOMEM,"alloc failed"};
-    out->capacity = raw.size();
-  }
-  std::memcpy(out->data, raw.data(), raw.size());
-  out->size = raw.size();
-  return {PPC_OK,"ok"};
+void ppc_free(void* p) {
+    ::operator delete[](p);
 }
 
-} // extern "C"
+const char* ppc_version(void) {
+    return "ppc 0.2";
+}
+
+const char* ppc_implementation(void) {
+    return "cpp:lz";
+}
+
+ppc_status_t ppc_encode(
+    ppc_view_t in,
+    ppc_buffer_t* out,
+    const ppc_params_t* params
+) {
+    if (out == nullptr || (in.data == nullptr && in.size != 0)) {
+        return {PPC_BADARG, "bad arguments"};
+    }
+
+    ppc::Params codec_params;
+    if (params != nullptr && params->window_kib != 0) {
+        if (params->window_kib > 64) {
+            return {PPC_BADARG, "window_kib must be <= 64"};
+        }
+        codec_params.window_bytes =
+            static_cast<std::size_t>(params->window_kib) * 1024;
+    }
+
+    try {
+        const auto encoded = ppc::encode_lz(
+            in.data,
+            static_cast<std::size_t>(in.size),
+            codec_params
+        );
+        return copy_to_output(encoded, out);
+    } catch (const std::exception&) {
+        return {PPC_ERR, "encode failed"};
+    }
+}
+
+ppc_status_t ppc_decode(ppc_view_t in, ppc_buffer_t* out) {
+    if (out == nullptr || in.data == nullptr) {
+        return {PPC_BADARG, "bad arguments"};
+    }
+
+    std::vector<std::uint8_t> decoded;
+    std::string error;
+    if (!ppc::decode_lz(
+        in.data,
+        static_cast<std::size_t>(in.size),
+        &decoded,
+        &error
+    )) {
+        return {PPC_ERR, "invalid compressed stream"};
+    }
+
+    return copy_to_output(decoded, out);
+}
+
+}  // extern "C"
