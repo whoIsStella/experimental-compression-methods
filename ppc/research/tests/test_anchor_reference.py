@@ -1,7 +1,7 @@
 import itertools
 import unittest
 
-from middle_out.search import (
+from anchor_compression.search import (
     best_sequential_anchor,
     best_split_anchor,
     exact_forward_parse,
@@ -11,13 +11,13 @@ from middle_out.search import (
 )
 
 
-class MiddleOutReferenceTests(unittest.TestCase):
+class AnchorReferenceTests(unittest.TestCase):
     def test_forward_repetition_uses_match(self):
         result = exact_forward_parse(b"ABCDABCD", min_match=4)
         self.assertLess(result.phrase_count, len(b"ABCDABCD"))
         self.assertGreater(result.match_phrases, 0)
 
-    def test_sequential_middle_out_reconstructs(self):
+    def test_sequential_anchor_compression_reconstructs(self):
         data = b"ABCDABCDABCD"
         result = exact_sequential_parse(
             data,

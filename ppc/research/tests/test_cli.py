@@ -5,8 +5,8 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from middle_out.cli import main
-from middle_out.search import exact_forward_parse
+from anchor_compression.cli import main
+from anchor_compression.search import exact_forward_parse
 
 
 class CliSliceTests(unittest.TestCase):

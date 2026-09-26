@@ -1,8 +1,8 @@
 import itertools
 import unittest
 
-from middle_out.characterize import measure, metadata_bits, representatives, summarize
-from middle_out.search import best_sequential_anchor, best_split_anchor, exact_forward_parse
+from anchor_compression.characterize import measure, metadata_bits, representatives, summarize
+from anchor_compression.search import best_sequential_anchor, best_split_anchor, exact_forward_parse
 
 
 class CharacterizationTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class CharacterizationTests(unittest.TestCase):
         self.assertEqual(metadata_bits((), 2, anchor_length=2, split=True), 18)
         row = measure(b"ABBABA")
         # Forward: 4*(1+8) + (1+2*3) = 43 bits.
-        # MO-Split: 16+3+3 + 2*(1+2*3) = 36 bits.
+        # Anchor-Split: 16+3+3 + 2*(1+2*3) = 36 bits.
         self.assertEqual(row['metadata_forward_bits'], 43)
         self.assertEqual(row['metadata_split_bits'], 36)
 

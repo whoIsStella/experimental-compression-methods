@@ -8,7 +8,7 @@ from .model import ForwardParse, Phrase, SequentialParse, SplitParse
 
 def _check_anchor(data: bytes, anchor_start: int, anchor_length: int) -> tuple[int, int]:
     if not data:
-        raise ValueError("middle-out parsing requires a non-empty input")
+        raise ValueError("anchor-based parsing requires a non-empty input")
     if anchor_length < 1 or anchor_length > len(data):
         raise ValueError("anchor_length must be between 1 and len(data)")
     anchor_end = anchor_start + anchor_length
@@ -225,7 +225,7 @@ def exact_sequential_parse(
     min_match: int = 4,
     max_match: int | None = None,
 ) -> SequentialParse:
-    """Exact minimum-extension-phrase MO-Sequential parse.
+    """Exact minimum-extension-phrase Anchor-Sequential parse.
 
     State is only the decoded interval [left, right). Each step extends one
     frontier and a match source must lie entirely in that already-decoded
@@ -261,7 +261,7 @@ def exact_sequential_parse(
             queue.append(next_state)
 
     if goal not in previous:
-        raise RuntimeError("no middle-out parse found")
+        raise RuntimeError("no anchor-based parse found")
 
     phrases: list[Phrase] = []
     cursor = goal

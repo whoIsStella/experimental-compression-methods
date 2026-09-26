@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from test_middle_out_oracle import recurrence
+from test_anchor_oracle import recurrence
 
 
 def main():
@@ -83,7 +83,7 @@ def main():
         'commit_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
         'verification_source_sha256': {
             p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in (Path(__file__), Path(__file__).with_name('test_middle_out_oracle.py'))},
+            for p in (Path(__file__), Path(__file__).with_name('test_anchor_oracle.py'))},
         'raw_rows_checked': checked_rows, 'independent_anchor_profiles_checked': checked_profiles,
         'elapsed_seconds': time.perf_counter() - started, 'inputs': inputs,
         'scope': 'All raw hashes, enumeration coverage, histograms, counts and first witnesses; independent explicit-source recurrence for every anchor of per-length extrema and gain/gap witnesses. Not all rows independently reparsed.',

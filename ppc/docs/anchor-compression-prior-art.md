@@ -1,4 +1,4 @@
-# PPC-MO prior-art map
+# Anchor-based compression prior-art map
 
 This is a working prior-art boundary, not a novelty claim. It should be expanded before any publication or patent language.
 
@@ -12,13 +12,13 @@ James A. Storer and Thomas G. Szymanski, "Data Compression via Textual Substitut
 
 DOI: https://doi.org/10.1145/322344.322346
 
-Why it matters for PPC-MO:
+Why it matters for anchor-based compression:
 
 - arbitrary macro references and reconstruction constraints are old ideas;
 - allowing a phrase to refer to bytes that appear to its right is not novel by itself;
-- general bidirectional macro schemes focus on validity/acyclicity of the reference relation, not on PPC-MO's monotone single-interval decode schedule.
+- general bidirectional macro schemes focus on validity/acyclicity of the reference relation, not on anchor-based compression's monotone single-interval decode schedule.
 
-PPC-MO should therefore be framed as a **restricted scheduling/reference model**, not as the invention of bidirectional dictionary compression.
+Anchor-based compression should therefore be framed as a **restricted scheduling/reference model**, not as the invention of bidirectional dictionary compression.
 
 ## 2. LZRR
 
@@ -34,12 +34,12 @@ Why it matters:
 
 - "can reference to the right" is already established;
 - phrase-count dominance over LZ77 is already known in a less restricted bidirectional setting;
-- PPC-MO must be compared against LZRR or another auditable bidirectional implementation before making strong compression claims.
+- anchor-based compression must be compared against LZRR or another auditable bidirectional implementation before making strong compression claims.
 
 Candidate distinction:
 
-- PPC-MO requires one decoded interval that grows monotonically from an anchor;
-- MO-Split additionally constrains the two sides to independent post-anchor dependency graphs.
+- anchor-based compression requires one decoded interval that grows monotonically from an anchor;
+- Anchor-Split additionally constrains the two sides to independent post-anchor dependency graphs.
 
 Whether those restrictions create useful runtime properties is an empirical question.
 
@@ -60,7 +60,7 @@ Why it matters:
 
 - the idea that a small set of strategically useful positions can explain repetitive structure is established;
 - attractor positions are a natural source of anchor heuristics;
-- an attractor is not itself a center-out decoding schedule or wire format.
+- an attractor is not itself a anchor-based decoding schedule or wire format.
 
 Research opportunity:
 
@@ -79,10 +79,10 @@ DOI: https://doi.org/10.1016/j.tcs.2012.02.006
 Why it matters:
 
 - "compression plus access behavior" is an established research axis;
-- PPC-MO time-to-region claims must be compared against existing random-access / extraction-oriented compressed representations;
+- anchor-based compression time-to-region claims must be compared against existing random-access / extraction-oriented compressed representations;
 - decoding an anchor first is not automatically useful unless it improves a real region-access workload.
 
-## 5. What PPC-MO is actually testing
+## 5. What anchor-based compression is actually testing
 
 The candidate research distinction is the combination of these constraints:
 
@@ -90,7 +90,7 @@ The candidate research distinction is the combination of these constraints:
 2. decoded coverage is always one contiguous interval;
 3. each phrase extends exactly one frontier;
 4. every match source is entirely decoded before the phrase executes;
-5. MO-Split optionally forbids cross-frontier post-anchor dependencies.
+5. Anchor-Split optionally forbids cross-frontier post-anchor dependencies.
 
 This gives acyclicity by construction and creates explicit frontier/dependency structure.
 
@@ -107,7 +107,7 @@ The questions are:
 
 - What phrase/byte cost does the monotone interval restriction impose or save?
 - Does anchor choice expose useful repetition that forward parsing misses?
-- Does MO-Split buy measurable parallel decode without unacceptable ratio loss?
+- Does Anchor-Split buy measurable parallel decode without unacceptable ratio loss?
 - Does anchor-first ordering improve time-to-region for real consumers?
 - Can optimal or approximate anchor/parse selection be characterized theoretically?
 
@@ -121,6 +121,6 @@ Before novelty language:
 - survey random-access and partial-decompression formats;
 - search patents around bidirectional/frontier/anchor-based dictionary coding;
 - search non-academic codecs and storage systems;
-- compare terminology against "center-out," "inside-out," "bidirectional," "two-ended," "anchor-based," "seeded," and "radial" compression.
+- compare terminology against "anchor-based," "inside-out," "bidirectional," "two-ended," "anchor-based," "seeded," and "radial" compression.
 
-No claim in this repository should say PPC-MO is novel until that work is complete.
+No claim in this repository should say anchor-based compression is novel until that work is complete.

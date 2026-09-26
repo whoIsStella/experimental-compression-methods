@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from middle_out.search import (
+from anchor_compression.search import (
     best_sequential_anchor,
     best_split_anchor,
     exact_forward_parse,
@@ -16,7 +16,7 @@ from middle_out.search import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Exact small-input analysis for PPC-MO reference models."
+        description="Exact small-input analysis for anchor-based compression reference models."
     )
     parser.add_argument("input", type=Path)
     parser.add_argument("--offset", type=int, default=0)
@@ -56,24 +56,24 @@ def main() -> None:
             data,
             min_match=args.min_match,
         ).as_dict(),
-        "mo_sequential_midpoint": exact_sequential_parse(
+        "anchor_sequential_midpoint": exact_sequential_parse(
             data,
             anchor_start=midpoint,
             anchor_length=args.anchor_length,
             min_match=args.min_match,
         ).as_dict(),
-        "mo_sequential_best_anchor": best_sequential_anchor(
+        "anchor_sequential_best_anchor": best_sequential_anchor(
             data,
             anchor_length=args.anchor_length,
             min_match=args.min_match,
         ).as_dict(),
-        "mo_split_midpoint": exact_split_parse(
+        "anchor_split_midpoint": exact_split_parse(
             data,
             anchor_start=midpoint,
             anchor_length=args.anchor_length,
             min_match=args.min_match,
         ).as_dict(),
-        "mo_split_best_anchor": best_split_anchor(
+        "anchor_split_best_anchor": best_split_anchor(
             data,
             anchor_length=args.anchor_length,
             min_match=args.min_match,

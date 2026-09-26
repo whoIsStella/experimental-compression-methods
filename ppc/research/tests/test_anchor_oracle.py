@@ -3,7 +3,7 @@ from functools import lru_cache
 import itertools
 import unittest
 
-from middle_out.search import exact_forward_parse, exact_sequential_parse, exact_split_parse
+from anchor_compression.search import exact_forward_parse, exact_sequential_parse, exact_split_parse
 
 
 def recurrence(data, a, b, minimum, cap=None, split=False):

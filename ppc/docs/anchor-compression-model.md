@@ -1,6 +1,6 @@
-# PPC-MO reference model
+# Anchor-based compression reference model
 
-PPC-MO is a research model for **monotone center-out dictionary compression**.
+Anchor-based compression is a research model for **monotone anchor-based dictionary compression**.
 
 This document defines the object we are testing. It is not a novelty claim and it is not yet a wire format.
 
@@ -88,9 +88,9 @@ The source and target bytes must be equal.
 
 This source rule forbids cyclic references by construction.
 
-## 3. MO-Sequential
+## 3. Anchor-Sequential
 
-**MO-Sequential** uses the general rule above.
+**Anchor-Sequential** uses the general rule above.
 
 At every state the parser may choose either frontier. A new phrase may reference any bytes already inside the current decoded interval, including bytes that arrived from the opposite frontier earlier.
 
@@ -115,9 +115,9 @@ R-L,
 
 the state graph is acyclic.
 
-## 4. MO-Split
+## 4. Anchor-Split
 
-**MO-Split** is stricter.
+**Anchor-Split** is stricter.
 
 Both sides share the raw anchor, but after that:
 
@@ -150,7 +150,7 @@ For forward parsing:
 C_F(T) = \text{number of phrases}.
 \]
 
-For middle-out parsing with a fixed anchor length \(k\):
+For anchor-based parsing with a fixed anchor length \(k\):
 
 \[
 C_{MO}(T,A) = k + \text{number of extension phrases}.
@@ -184,7 +184,7 @@ This is distinct from phrase count and encoded byte size.
 
 ## 8. Structural parallel span
 
-For MO-Split, let
+For Anchor-Split, let
 
 \[
 P_L
@@ -243,13 +243,13 @@ Under the structural reference model, let the minimum match length be \(m\), and
 
 In the forward control, positions before \(k\) cannot begin a match of length \(m\), because fewer than \(m\) decoded source bytes exist. Those first \(k\) bytes therefore cost \(k\) literal phrases.
 
-Choose the PPC-MO anchor to be the prefix
+Choose the anchor-based compression anchor to be the prefix
 
 \[
 A=T[0..k).
 \]
 
-The anchor is charged exactly \(k\) literal-equivalents. From that state, both MO-Sequential and MO-Split may keep the left side empty and reproduce every remaining forward phrase on the right frontier.
+The anchor is charged exactly \(k\) literal-equivalents. From that state, both Anchor-Sequential and Anchor-Split may keep the left side empty and reproduce every remaining forward phrase on the right frontier.
 
 Therefore:
 
@@ -265,7 +265,7 @@ C^*_{MO\text{-}Split,k}(T) \le C_F(T).
 
 This is a property of the **structural phrase model**, not a compressed-byte theorem. A real wire format may add anchor metadata or encode phrases differently.
 
-Scientific consequence: comparing best-anchor PPC-MO against the forward phrase count is primarily a search for **strict improvements**, not a symmetric win/loss contest. Prefix-anchor cost should be reported explicitly as a control.
+Scientific consequence: comparing best-anchor anchor-based compression against the forward phrase count is primarily a search for **strict improvements**, not a symmetric win/loss contest. Prefix-anchor cost should be reported explicitly as a control.
 
 ## 11. Exactness and secondary metrics
 
@@ -281,10 +281,10 @@ two independent streams each have minimum phrase count, fixing their lengths.
 This does not minimize span across higher-cost parses, nor globally optimize
 reference depth. None of these metrics measures execution time.
 
-## 12. Anchor-length invariance for MO-Sequential
+## 12. Anchor-length invariance for Anchor-Sequential
 
 **Model property, with a direct proof (not machine-formalized).** For
-`1 <= k <= min(m,n)`, optimal MO-Sequential cost is independent of `k`.
+`1 <= k <= min(m,n)`, optimal Anchor-Sequential cost is independent of `k`.
 If `n < m`, no match can execute and every parse costs `n`. Otherwise, before
 the decoded interval reaches length `m`, all extensions must be literals:
 there is not enough decoded source data for a match. Replace this initial
@@ -293,7 +293,7 @@ literal phase by its length-`m` interval as the raw anchor; its cost is still
 and add literals until that anchor exists, again paying `m`. Subsequent
 sequential phrases have exactly the same permitted sources.
 
-This proof does **not** apply to MO-Split: a literal produced by one stream
+This proof does **not** apply to Anchor-Split: a literal produced by one stream
 cannot become shared anchor data for the other. `ABBABABAAB` with `m=2` has
 best split costs 7 for `k=1` and 6 for `k=2`.
 

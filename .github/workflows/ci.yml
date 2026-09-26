@@ -100,8 +100,8 @@ jobs:
           path: ppc/out_bench
 
 
-  middle-out-reference:
-    name: Exact PPC-MO reference model
+  anchor-compression-reference:
+    name: Exact anchor-compression reference model
     runs-on: ubuntu-latest
 
     steps:
@@ -118,13 +118,13 @@ jobs:
       - name: Exhaustive binary smoke sweep
         working-directory: ppc
         run: |
-          PYTHONPATH=research python3 -m middle_out.exhaustive \
+          PYTHONPATH=research python3 -m anchor_compression.exhaustive \
             --max-length 7 \
             --anchor-length 2 \
             --min-match 2 \
-            --output /tmp/ppc-mo-exhaustive.json
+            --output /tmp/anchor-compression-exhaustive.json
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ppc-mo-exact-smoke
-          path: /tmp/ppc-mo-exhaustive.json
+          name: anchor-compression-exact-smoke
+          path: /tmp/anchor-compression-exhaustive.json

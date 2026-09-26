@@ -4,24 +4,31 @@ Experimental lossless-compression work with matched C++ and Rust implementations
 
 The current codec is a **baseline**, not a novelty claim. It exists so future parser, entropy-coding, SIMD, streaming, and parallelization experiments have a trustworthy reference implementation to beat.
 
-## Main research track: PPC-MO
+## Main research track: anchor-based compression
 
-The central research question is **monotone middle-out dictionary compression**.
+The target is a new lossless compression mechanism with measurable size,
+speed, and memory benefits. The [research agenda](ppc/docs/compression-research-agenda.md)
+defines the next hypothesis and its prior-art boundaries. The first
+[byte-codec baseline](ppc/research/results/anchor-baseline-2026-09-26/README.md)
+is a negative performance result; it is an experimental control, not the
+finished design or a novelty claim.
 
-PPC-MO starts from a raw anchor interval and grows the decoded region outward. Match sources must already be decoded, so reference cycles are impossible by construction.
+The central research question is **monotone anchor-based dictionary compression**.
+
+Anchor-based compression starts from a raw anchor interval and grows the decoded region outward. Match sources must already be decoded, so reference cycles are impossible by construction.
 
 Two reference models are being studied:
 
-- **MO-Sequential**: either frontier may grow and may reference any byte already inside the decoded interval.
-- **MO-Split**: left and right streams share the anchor but otherwise remain independent, giving clean two-way structural parallelism.
+- **Anchor-Sequential**: either frontier may grow and may reference any byte already inside the decoded interval.
+- **Anchor-Split**: left and right streams share the anchor but otherwise remain independent, giving clean two-way structural parallelism.
 
 The exact Python reference implementation is intentionally slow. It exists to find optimal small-input parses, optimal anchors, counterexamples, and ground-truth witnesses before we write fast heuristics.
 
 See:
 
-- [PPC-MO model](ppc/docs/ppc-mo-model.md)
-- [Experiment program](ppc/docs/ppc-mo-experiments.md)
-- [Research roadmap](ppc/docs/ppc-mo-roadmap.md)
+- [Anchor-based compression model](ppc/docs/anchor-compression-model.md)
+- [Experiment program](ppc/docs/anchor-compression-experiments.md)
+- [Research roadmap](ppc/docs/anchor-compression-roadmap.md)
 
 ## Current milestone: PPC1
 
@@ -40,7 +47,7 @@ The C++ and Rust CLIs are expected to produce **the same compressed bytes** for 
 
 ## Why start with a simple codec?
 
-The original prototype had interesting directions, including middle-out traversal and an rANS layer, but those pieces were stubs and the decoder did not reconstruct the original byte order.
+The original prototype had interesting directions, including anchor-based traversal and an rANS layer, but those pieces were stubs and the decoder did not reconstruct the original byte order.
 
 That is a bad foundation for compression research. Before comparing ratios or speed, the project needs an invariant that never moves:
 
@@ -140,12 +147,12 @@ The baseline gives us somewhere honest to experiment from:
 - perf counters and measured energy;
 - Pareto analysis across ratio, throughput, latency, and memory.
 
-The earlier middle-out parsing idea remains interesting, but it needs an explicit reversible representation and a measured advantage over the forward baseline before it belongs in the codec.
+The earlier anchor-based parsing idea remains interesting, but it needs an explicit reversible representation and a measured advantage over the forward baseline before it belongs in the codec.
 
 See [format.md](ppc/docs/format.md) and [research-notes.md](ppc/docs/research-notes.md).
 
 
-## Exact middle-out research tools
+## Exact anchor-based research tools
 
 From `ppc/`:
 
@@ -156,7 +163,7 @@ PYTHONPATH=research python3 -m unittest discover -s research/tests -v
 Analyze a small slice of a file with exact search:
 
 ```bash
-PYTHONPATH=research python3 -m middle_out.cli \
+PYTHONPATH=research python3 -m anchor_compression.cli \
   path/to/input.bin \
   --offset 0 \
   --length 48 \
@@ -166,7 +173,7 @@ PYTHONPATH=research python3 -m middle_out.cli \
 Exhaustively enumerate short binary strings:
 
 ```bash
-PYTHONPATH=research python3 -m middle_out.exhaustive \
+PYTHONPATH=research python3 -m anchor_compression.exhaustive \
   --max-length 8 \
   --anchor-length 2 \
   --min-match 2

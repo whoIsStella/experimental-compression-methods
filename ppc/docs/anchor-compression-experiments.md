@@ -1,4 +1,4 @@
-# PPC-MO experiment program
+# Anchor-based compression experiment program
 
 The goal is not "beat zstd."
 
@@ -44,7 +44,7 @@ The exact small-input sweep should produce concrete witness strings whenever \(\
 
 ### H3: clean parallelism has a measurable structural price
 
-Compare MO-Sequential with MO-Split using the same anchor length.
+Compare Anchor-Sequential with Anchor-Split using the same anchor length.
 
 Measure:
 
@@ -66,9 +66,9 @@ Candidate heuristics, to be tested only after exact ground truth exists:
 
 Report regret relative to exact best anchor on small inputs.
 
-### H5: middle-out may improve time-to-region even without improving ratio
+### H5: anchor-based may improve time-to-region even without improving ratio
 
-A middle-out stream makes its anchor available first by construction.
+A anchor-based stream makes its anchor available first by construction.
 
 Future wire-format experiments should measure:
 
@@ -87,8 +87,8 @@ Before a wire format exists:
 - optimal anchor position;
 - midpoint-anchor regret;
 - reference depth;
-- frontier switches for MO-Sequential;
-- idealized parallel phrase span for MO-Split.
+- frontier switches for Anchor-Sequential;
+- idealized parallel phrase span for Anchor-Split.
 
 After a wire format exists:
 
@@ -120,7 +120,7 @@ Bidirectional prior art should be compared where an auditable implementation is 
 
 ## Corpora
 
-Use multiple classes because a middle-out advantage, if one exists, is likely distribution-dependent:
+Use multiple classes because a anchor-based advantage, if one exists, is likely distribution-dependent:
 
 - highly repetitive synthetic strings;
 - adversarial strings from exhaustive search;
@@ -140,7 +140,7 @@ The exhaustive Python reference model is limited to small strings.
 Use it to:
 
 1. enumerate all binary strings up to feasible length;
-2. compare forward, MO-Sequential, and MO-Split;
+2. compare forward, Anchor-Sequential, and Anchor-Split;
 3. collect best/worst witnesses;
 4. test midpoint versus optimal anchors;
 5. generate conjectures before writing optimized code.
@@ -160,7 +160,7 @@ A fast heuristic does not replace the exact oracle.
 
 ## Parallel lane
 
-For MO-Split:
+For Anchor-Split:
 
 1. write a reference wire representation with anchor + two streams;
 2. verify independent cross-order decoding;
@@ -168,7 +168,7 @@ For MO-Split:
 4. measure speedup versus sequential decoding;
 5. separate scheduler/thread overhead from actual dependency benefit.
 
-Later experiments can explore more than two independently decodable regions, but that is a different model and should not be folded into PPC-MO silently.
+Later experiments can explore more than two independently decodable regions, but that is a different model and should not be folded into anchor-based compression silently.
 
 ## Falsification criteria
 
@@ -177,9 +177,9 @@ The project should be willing to conclude that a hypothesis failed.
 Examples:
 
 - if optimal anchors rarely beat the midpoint, stop spending complexity on anchor search;
-- if MO-Split loses substantial ratio without measured parallel benefit, drop it;
+- if Anchor-Split loses substantial ratio without measured parallel benefit, drop it;
 - if time-to-region is not useful on realistic consumers, do not market it as an advantage;
-- if middle-out never produces a competitive point on the ratio/latency/parallelism frontier, publish that result honestly.
+- if anchor-based never produces a competitive point on the ratio/latency/parallelism frontier, publish that result honestly.
 
 ## Reproducibility
 
@@ -201,7 +201,7 @@ Report raw metrics before composite scores.
 ## R1 exact findings (2026-09-22)
 
 This investigation keeps the original BFS cost oracle unchanged. The new
-`middle_out.characterize` module records complete cost profiles by anchor and
+`anchor_compression.characterize` module records complete cost profiles by anchor and
 histograms of the requested metrics. Raw rows, configuration, source hashes,
 lexicographic witnesses, and reproduction commands are in
 [`research/results`](../research/results/README.md).
@@ -225,7 +225,7 @@ lexicographic witnesses, and reproduction commands are in
   extrema, including nonoptimal anchors, are separately named in raw data.
 - **No runtime/ratio claim:** structural parallelism is idealized work/span;
   metadata estimates rescore selected parses under one explicit bit model.
-  There is no production PPC-MO format, throughput result, or novelty claim.
+  There is no production anchor-based compression format, throughput result, or novelty claim.
 
 ### Exhaustive coverage and raw cost results
 
@@ -238,7 +238,7 @@ Lengths 14, 15, and 16 took 86.5, 234.1, and 508.1 seconds. We stopped at
 last two length increments, 17 would plausibly take another 18–23 minutes;
 that estimate is not a measured run.
 
-S = MO-Sequential, P = MO-Split. All losses are zero in this `k=m=2` table.
+S = Anchor-Sequential, P = Anchor-Split. All losses are zero in this `k=m=2` table.
 The maximum gains are `C_F-C*`; the gap is `C*_P-C*_S`. Prefix gains equal
 forward gains here by the model property.
 
@@ -349,7 +349,7 @@ identical anchors.
 
 ### Families and negative controls
 
-**Proved model properties:** [model sections 12–13](ppc-mo-model.md) give direct
+**Proved model properties:** [model sections 12–13](anchor-compression-model.md) give direct
 proofs of sequential anchor-length invariance for `k<=m` and unary doubling
 costs. In particular, for `A^(2^q)`, `q>=2`, midpoint split regret is `q-1`,
 unbounded. Every cost-optimal split parse there has structural parallelism 1.
@@ -404,7 +404,7 @@ The `k=1,m=2` sweep through length 10 agrees with `k=2` on sequential cost,
 as the anchor-length property predicts. Split differs on exactly two length-10
 strings: `ABBABABAAB` and its complement, costing 7 rather than 6. With
 `k=3,m=2`, dominance is no longer guaranteed: at length 4 there are four
-losses in each model, including `AAAA` (forward 3, middle-out 4). Both control
+losses in each model, including `AAAA` (forward 3, anchor-based 4). Both control
 sweeps preserve losses and all anchor profiles.
 
 Under the explicitly documented fixed-field bit sensitivity,

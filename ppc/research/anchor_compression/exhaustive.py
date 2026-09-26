@@ -5,7 +5,7 @@ import itertools
 import json
 from collections import Counter
 
-from middle_out.search import (
+from anchor_compression.search import (
     best_sequential_anchor,
     best_split_anchor,
     exact_forward_parse,
@@ -20,7 +20,7 @@ def witness(data: bytes) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Exhaustive binary-string PPC-MO structural sweep."
+        description="Exhaustive binary-string anchor-based compression structural sweep."
     )
     parser.add_argument("--max-length", type=int, default=8)
     parser.add_argument("--anchor-length", type=int, default=2)

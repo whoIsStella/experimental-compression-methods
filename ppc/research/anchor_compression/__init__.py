@@ -1,4 +1,4 @@
-"""Reference models for monotone middle-out compression."""
+"""Reference models for monotone anchor-based compression."""
 
 from .search import (
     best_sequential_anchor,
