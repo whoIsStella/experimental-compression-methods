@@ -31,8 +31,14 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
-    raw = args.input.read_bytes()
-    data = raw[args.offset : args.offset + args.length]
+    if args.offset < 0:
+        parser.error("--offset must be non-negative")
+    if args.length < 0:
+        parser.error("--length must be non-negative")
+
+    with args.input.open("rb") as source:
+        source.seek(args.offset)
+        data = source.read(args.length)
     if not data:
         raise SystemExit("selected slice is empty")
 
