@@ -92,6 +92,13 @@ report is [`verification.json`](verification.json).
 
 ## Evidence boundaries
 
+The [next live-model experiment](state_history_experiment.md) is prepared
+but **has not run**. It freezes 24 state/history cases and seven controls,
+including an archive and an established typed-store baseline. Its independent
+truth/projection checks are prerequisites, not measured LLM accuracy. The
+[prior-art review](state_history_prior_art.md) records substantial collisions
+and keeps originality unresolved.
+
 This is an idealized unbounded full-block prefix-cache simulation, not a
 forecast of hosted-provider cache hits. Actual message eligibility, cache
 capacity, eviction, TTL, routing, and implementation details can differ.
