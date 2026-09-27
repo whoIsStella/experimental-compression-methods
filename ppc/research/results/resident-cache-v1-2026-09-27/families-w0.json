@@ -1,0 +1,199 @@
+{
+  "anchor_length": 4,
+  "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+  "domain": "predetermined families",
+  "elapsed_seconds": 25.048498887001188,
+  "exhaustive": false,
+  "inputs": 17,
+  "max_input_length": 64,
+  "metrics": {
+    "adaptive_gain_vs_fixed": {
+      "first_witness_by_value": {
+        "0": "unary-16"
+      },
+      "histogram": {
+        "0": 17
+      }
+    },
+    "cache_penalty": {
+      "first_witness_by_value": {
+        "0": "separated-seed-2",
+        "14": "scaled-ABBABAAB-repeat2",
+        "16": "scaled-ABBABABAAB-repeat2",
+        "2": "unary-16",
+        "21": "unary-64",
+        "3": "scaled-ABBABAAB-repeat1",
+        "4": "scaled-ABBABABAAB-repeat1",
+        "8": "unary-32"
+      },
+      "histogram": {
+        "0": 7,
+        "14": 1,
+        "16": 1,
+        "2": 2,
+        "21": 2,
+        "3": 1,
+        "4": 1,
+        "8": 2
+      }
+    },
+    "forced_adaptive_gain_vs_fixed": {
+      "first_witness_by_value": {
+        "0": "unary-16"
+      },
+      "histogram": {
+        "0": 17
+      }
+    },
+    "forced_cache_penalty": {
+      "first_witness_by_value": {
+        "0": "interior-seed",
+        "1": "separated-seed-2",
+        "14": "scaled-ABBABAAB-repeat2",
+        "16": "scaled-ABBABABAAB-repeat2",
+        "2": "unary-16",
+        "21": "unary-64",
+        "4": "scaled-ABBABAAB-repeat1",
+        "8": "unary-32"
+      },
+      "histogram": {
+        "0": 5,
+        "1": 2,
+        "14": 1,
+        "16": 1,
+        "2": 2,
+        "21": 2,
+        "4": 2,
+        "8": 2
+      }
+    },
+    "gain_vs_all_directional": {
+      "first_witness_by_value": {
+        "-1": "unary-16",
+        "0": "scaled-ABBABAAB-repeat1"
+      },
+      "histogram": {
+        "-1": 9,
+        "0": 8
+      }
+    },
+    "gain_vs_midpoint": {
+      "first_witness_by_value": {
+        "0": "scaled-ABBABAAB-repeat1",
+        "1": "scaled-ABBABABAAB-repeat1",
+        "2": "scaled-ABBABAAB-repeat2",
+        "3": "unary-16",
+        "4": "unary-32"
+      },
+      "histogram": {
+        "0": 8,
+        "1": 1,
+        "2": 2,
+        "3": 2,
+        "4": 4
+      }
+    },
+    "gain_vs_prefix": {
+      "first_witness_by_value": {
+        "0": "unary-16"
+      },
+      "histogram": {
+        "0": 17
+      }
+    },
+    "gain_vs_rolling": {
+      "first_witness_by_value": {
+        "-1": "unary-16",
+        "0": "scaled-ABBABAAB-repeat1",
+        "2": "scaled-ABBABAAB-repeat2"
+      },
+      "histogram": {
+        "-1": 6,
+        "0": 9,
+        "2": 2
+      }
+    }
+  },
+  "min_match": 4,
+  "model": "resident-cache-byte-v1",
+  "modes": {
+    "LR": {
+      "effective_frame_bytes_sum": 634,
+      "forced_frame_bytes_sum": 658,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "RL": {
+      "effective_frame_bytes_sum": 634,
+      "forced_frame_bytes_sum": 658,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "anchor": {
+      "effective_frame_bytes_sum": 634,
+      "forced_frame_bytes_sum": 658,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "forward": {
+      "effective_frame_bytes_sum": 632,
+      "forced_frame_bytes_sum": 646,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "midpoint": {
+      "effective_frame_bytes_sum": 661,
+      "forced_frame_bytes_sum": 700,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 11
+    },
+    "pinned-forward": {
+      "effective_frame_bytes_sum": 625,
+      "forced_frame_bytes_sum": 642,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "pinned-reverse": {
+      "effective_frame_bytes_sum": 625,
+      "forced_frame_bytes_sum": 646,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "prefix": {
+      "effective_frame_bytes_sum": 634,
+      "forced_frame_bytes_sum": 660,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "reverse": {
+      "effective_frame_bytes_sum": 632,
+      "forced_frame_bytes_sum": 646,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "suffix": {
+      "effective_frame_bytes_sum": 634,
+      "forced_frame_bytes_sum": 665,
+      "max_forced_reference_bytes": 4,
+      "raw_selected": 8
+    },
+    "unrestricted": {
+      "effective_frame_bytes_sum": 535,
+      "forced_frame_bytes_sum": 556,
+      "max_forced_reference_bytes": 64,
+      "raw_selected": 7
+    }
+  },
+  "note": "Exact static-byte diagnostic model; logical reference bytes exclude sink, encoded input and Python overhead. Timings include instrumentation; not throughput benchmarks.",
+  "platform": "Linux-7.0.9+parrot7-amd64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "raw_file": "families-w0.jsonl.gz",
+  "raw_sha256": "f41189de75fd491f0106eb776b8aa6fdafe92940ad7afd6e5dcb77dd21bee8cb",
+  "source_sha256": {
+    "ppc/docs/resident-cache-experiment.md": "07ed981a283da5391f9f2b235097702ecacf54debf1f9b27b97e00447a15af12",
+    "ppc/research/anchor_compression/cache_experiment.py": "ae3e96d874d4b06a0aaf987219b42bdd7407a6989777bb12d2eecaaa5706ab38",
+    "ppc/research/anchor_compression/cache_format.py": "3e37420557555aeae28487b6dd2d5cacbcef0da073d80ba0a2b73046c7271123",
+    "ppc/research/anchor_compression/cache_search.py": "71f5f855e9aa1a10b4b111dbd0ac10ec0da0471e7600441dc1d26bc55c832d60"
+  },
+  "window": 0
+}

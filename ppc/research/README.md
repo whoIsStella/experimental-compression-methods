@@ -56,6 +56,13 @@ per block; this is not a streaming-memory guarantee.
 
 ## Name and evidence migration
 
+The separate `anchor_compression.cache_search` oracle implements exact
+resident-source parsing under the [ACR1 contract](../docs/resident-cache-experiment.md).
+See the [finite results](results/resident-cache-v1-2026-09-27/README.md) for
+reproduction commands, independent checks, losses, and scheduling witnesses.
+It is deliberately slow, uses static byte prices, and makes no runtime or
+LLM-token-efficiency claim.
+
 Active commands now use `anchor_compression`; the two exact models are
 Anchor-Sequential and Anchor-Split. CLI JSON keys use `anchor_` instead of
 `mo_`. Historical R1 artifacts, their source hashes, and their recorded

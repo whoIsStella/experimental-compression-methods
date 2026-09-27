@@ -8,11 +8,15 @@ an exact structural control. **ABC1 is a measurement instrument, not evidence
 of a novel algorithm.** Its midpoint heuristic and unrestricted decoded-block
 dictionary do not implement the candidate below.
 
-**Proposed hypothesis, not implemented or validated:** jointly choosing an
+**Implemented finite-scope hypothesis:** jointly choosing an
 anchor and a two-frontier decode schedule can reduce encoded bytes under an
 explicit resident-source budget, compared with matched forward and reversed
 controls. A useful result must survive metadata costs and practical runtime
-comparisons. A negative result is a valid outcome.
+comparisons. A negative result is a valid outcome. The
+[resident-cache checkpoint](../research/results/resident-cache-v1-2026-09-27/README.md)
+now supplies exact byte-cost search, independent replay, finite exhaustive
+data, counterexamples, and a scheduling witness. Practical usefulness and
+novelty remain unestablished.
 
 Keep the exact phrase oracle, R1 observations, witnesses, and prior-art caveats
 unchanged. This experiment introduces a different objective and constraint;
@@ -31,7 +35,7 @@ was slower on every fixture. Zstd level 1 had smaller output and faster encode
 and decode on all six.
 
 This is negative evidence for the simple midpoint heuristic, not a rejection
-of the proposed cache-constrained model, which is still unimplemented. Python
+of the separately specified cache-constrained model. Python
 versus native timings do not isolate algorithmic complexity. These tiny
 synthetic inputs are diagnostic controls, not a held-out public corpus, and
 the codecs do not have matched memory/window constraints. Python allocation
@@ -43,6 +47,14 @@ independent recurrence logic and independent hand-built codec frames. R1
 artifact sweeps/audits were not rerun; their recorded evidence is preserved.
 
 ## Candidate: deterministic frontier caches
+
+The implemented ACR1 diagnostic accounting is frozen in the
+[experiment contract](resident-cache-experiment.md). It charges W and uses
+cheaper directional headers/tokens for controls. Its finite evidence is
+separate from the earlier ABC1 measurement above. The
+[narrow-window lemma](resident-cache-schedule-lemma.md) and
+[targeted prior-art audit](resident-cache-prior-art.md) state the current
+theory and originality boundaries, including bicriteria cache-aware parsing.
 
 For input `T[0,n)`, fix anchor `A=[a,b)`, length `k=b-a`, and window width `W`.
 The decoded interval is initially `[a,b)` and subsequently `[L,R)`. Define

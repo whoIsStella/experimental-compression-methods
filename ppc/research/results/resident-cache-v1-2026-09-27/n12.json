@@ -1,0 +1,176 @@
+{
+  "alphabet": [
+    "A",
+    "B"
+  ],
+  "anchor_length": 4,
+  "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+  "domain": "all binary strings",
+  "elapsed_seconds": 41.11823639301292,
+  "exhaustive": true,
+  "inputs": 4096,
+  "length": 12,
+  "max_length": 12,
+  "metrics": {
+    "adaptive_gain_vs_fixed": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 4096
+      }
+    },
+    "cache_penalty": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAA",
+        "1": "AAABAAABAABA"
+      },
+      "histogram": {
+        "0": 4020,
+        "1": 76
+      }
+    },
+    "forced_adaptive_gain_vs_fixed": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 4096
+      }
+    },
+    "forced_cache_penalty": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAA",
+        "1": "AAAAAAAAAAAB",
+        "3": "AAABAAABAABA"
+      },
+      "histogram": {
+        "0": 3012,
+        "1": 1008,
+        "3": 76
+      }
+    },
+    "gain_vs_all_directional": {
+      "first_witness_by_value": {
+        "-1": "AAAAAAAAAAAA",
+        "-2": "AAAAABAAAAAB",
+        "0": "AAAAAAAAABAA"
+      },
+      "histogram": {
+        "-1": 444,
+        "-2": 136,
+        "0": 3516
+      }
+    },
+    "gain_vs_midpoint": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 4096
+      }
+    },
+    "gain_vs_prefix": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 4096
+      }
+    },
+    "gain_vs_rolling": {
+      "first_witness_by_value": {
+        "-1": "AAAAAAAAAAAA",
+        "-2": "AAAAABAAAAAB",
+        "0": "AAAAAAAAABAA"
+      },
+      "histogram": {
+        "-1": 444,
+        "-2": 136,
+        "0": 3516
+      }
+    }
+  },
+  "min_match": 4,
+  "model": "resident-cache-byte-v1",
+  "modes": {
+    "LR": {
+      "effective_frame_bytes_sum": 94192,
+      "forced_frame_bytes_sum": 107168,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 4080
+    },
+    "RL": {
+      "effective_frame_bytes_sum": 94192,
+      "forced_frame_bytes_sum": 107168,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 4080
+    },
+    "anchor": {
+      "effective_frame_bytes_sum": 94192,
+      "forced_frame_bytes_sum": 107168,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 4080
+    },
+    "forward": {
+      "effective_frame_bytes_sum": 93686,
+      "forced_frame_bytes_sum": 98492,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 3688
+    },
+    "midpoint": {
+      "effective_frame_bytes_sum": 94192,
+      "forced_frame_bytes_sum": 111596,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 4080
+    },
+    "pinned-forward": {
+      "effective_frame_bytes_sum": 94040,
+      "forced_frame_bytes_sum": 102342,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 3982
+    },
+    "pinned-reverse": {
+      "effective_frame_bytes_sum": 94040,
+      "forced_frame_bytes_sum": 102342,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 3982
+    },
+    "prefix": {
+      "effective_frame_bytes_sum": 94192,
+      "forced_frame_bytes_sum": 108160,
+      "max_forced_reference_bytes": 6,
+      "raw_selected": 4080
+    },
+    "reverse": {
+      "effective_frame_bytes_sum": 93686,
+      "forced_frame_bytes_sum": 98492,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 3688
+    },
+    "suffix": {
+      "effective_frame_bytes_sum": 94192,
+      "forced_frame_bytes_sum": 108160,
+      "max_forced_reference_bytes": 6,
+      "raw_selected": 4080
+    },
+    "unrestricted": {
+      "effective_frame_bytes_sum": 94116,
+      "forced_frame_bytes_sum": 105932,
+      "max_forced_reference_bytes": 12,
+      "raw_selected": 4004
+    }
+  },
+  "note": "Exact static-byte diagnostic model; logical reference bytes exclude sink, encoded input and Python overhead. Timings include instrumentation; not throughput benchmarks.",
+  "platform": "Linux-7.0.9+parrot7-amd64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "raw_file": "n12.jsonl.gz",
+  "raw_sha256": "74706b415a572ab31e3dc36612112fdc391647e9fabb8cdd51c673b0b88c8003",
+  "source_sha256": {
+    "ppc/docs/resident-cache-experiment.md": "07ed981a283da5391f9f2b235097702ecacf54debf1f9b27b97e00447a15af12",
+    "ppc/research/anchor_compression/cache_experiment.py": "ae3e96d874d4b06a0aaf987219b42bdd7407a6989777bb12d2eecaaa5706ab38",
+    "ppc/research/anchor_compression/cache_format.py": "3e37420557555aeae28487b6dd2d5cacbcef0da073d80ba0a2b73046c7271123",
+    "ppc/research/anchor_compression/cache_search.py": "71f5f855e9aa1a10b4b111dbd0ac10ec0da0471e7600441dc1d26bc55c832d60"
+  },
+  "window": 2
+}

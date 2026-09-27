@@ -1,7 +1,10 @@
 # Anchor-based compression research roadmap
 
 The [current research agenda](compression-research-agenda.md) proposes a
-resident-source-cache experiment. It remains unimplemented and unvalidated.
+resident-source-cache experiment. Its
+[first finite checkpoint](../research/results/resident-cache-v1-2026-09-27/README.md)
+now has exact byte-cost search, independent replay, exhaustive controls, and
+a finite scheduling separation. Runtime, broad usefulness and novelty remain open.
 ABC1 supplies a working byte-codec control and measurements; it does not
 complete the optimization, parallel-decode, or broad corpus-study milestones
 below. Historical R1 findings remain evidence under their original model.

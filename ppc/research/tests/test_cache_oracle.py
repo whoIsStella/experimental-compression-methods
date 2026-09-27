@@ -6,7 +6,7 @@ import itertools
 import random
 import unittest
 
-from anchor_compression.cache_format import CachePlan, decode_frame, encode_plan
+from anchor_compression.cache_format import CachePlan, decode_frame, encode_plan, encode_raw
 from anchor_compression.cache_search import (
     exact_best_anchor,
     exact_parse,
@@ -259,3 +259,59 @@ class IndependentCacheOracleTests(unittest.TestCase):
             Phrase("right", "match", 10, 14, 0, 4),
         ))
         self.assertEqual(decode_frame(encode_plan(data, plan, raw_fallback=False))[0], data)
+
+    def test_mirrored_blocks_separate_best_adaptive_from_best_fixed_order(self):
+        blocks = [bytes(range(8 * i, 8 * (i + 1))) for i in range(3)]
+        data = (blocks[2] + blocks[1] + blocks[0] + bytes((128, 129, 130, 131))
+                + blocks[0] + blocks[1] + blocks[2])
+        raw = encode_raw(data)
+        self.assertEqual(len(raw), 63)
+        self.assertEqual(decode_frame(raw)[0], data)
+        for schedule, fixed_cost, best_cost in (("adaptive", 41, 41), ("LR", 52, 46), ("RL", 52, 46)):
+            independent = self.assert_independent_score(
+                data, anchor_start=24, anchor_length=4, parameter=8, schedule=schedule,
+            )
+            self.assertEqual(independent, fixed_cost)
+            best = exact_best_anchor(data, anchor_length=4, parameter=8, schedule=schedule)
+            self.assertEqual(token_payload_cost(best), best_cost)
+            encoded = encode_plan(data, best, raw_fallback=True)
+            self.assertEqual(len(encoded), best_cost + 10)
+            decoded, stats = decode_frame(encoded)
+            self.assertEqual(decoded, data)
+            self.assertLessEqual(stats.peak_reference_bytes, 20)
+        for mode in ("forward", "reverse", "pinned-forward", "pinned-reverse"):
+            pinned = mode.startswith("pinned-")
+            options = dict(mode=mode, anchor_length=4 if pinned else 0, parameter=8 if pinned else 20)
+            self.assertEqual(self.assert_independent_score(data, **options), 50)
+            encoded = encode_plan(data, exact_parse(data, **options), raw_fallback=True)
+            self.assertEqual(len(encoded), 60)
+            decoded, stats = decode_frame(encoded)
+            self.assertEqual(decoded, data)
+            self.assertLessEqual(stats.peak_reference_bytes, 20)
+
+    def test_only_separated_suffix_commutes_when_prefix_uses_frontier_source(self):
+        data = b"ABCDGHEFABCDEFABABCDABCD"
+        prefix = (
+            Phrase("left", "literal", 6, 8),
+            Phrase("right", "match", 12, 16, 6, 10),
+            Phrase("left", "literal", 4, 6),
+        )
+        suffix = (
+            Phrase("right", "match", 16, 20, 8, 12),
+            Phrase("left", "match", 0, 4, 8, 12),
+            Phrase("right", "match", 20, 24, 8, 12),
+        )
+        plan = CachePlan(len(data), "anchor", 2, 8, 4, prefix + suffix)
+        normalized = replace(plan, phrases=prefix + (suffix[1], suffix[0], suffix[2]))
+        self.assertEqual(token_payload_cost(plan), token_payload_cost(normalized))
+        original_frame = encode_plan(data, plan, raw_fallback=False)
+        normalized_frame = encode_plan(data, normalized, raw_fallback=False)
+        self.assertEqual(len(original_frame), len(normalized_frame))
+        self.assertEqual(decode_frame(original_frame)[0], data)
+        self.assertEqual(decode_frame(normalized_frame)[0], data)
+        all_left_first = replace(plan, phrases=(
+            tuple(p for p in plan.phrases if p.side == "left")
+            + tuple(p for p in plan.phrases if p.side == "right")
+        ))
+        with self.assertRaisesRegex(ValueError, "nonresident"):
+            encode_plan(data, all_left_first, raw_fallback=False)
