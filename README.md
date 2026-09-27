@@ -4,6 +4,15 @@ Experimental lossless-compression work with matched C++ and Rust implementations
 
 The current codec is a **baseline**, not a novelty claim. It exists so future parser, entropy-coding, SIMD, streaming, and parallelization experiments have a trustworthy reference implementation to beat.
 
+## LLM efficiency and token conservation
+
+The [LLM research contract](llm_efficiency/RESEARCH_CONTRACT.md) starts a
+separate track on wasted context, cache reuse, and preserved task quality.
+Its [first executable control](llm_efficiency/README.md) counts actual
+tokenizer tokens and simulates exact prefix reuse across equivalent JSON
+histories. These counters do not measure model quality, FLOPs, latency or
+energy; the cache-invalidation mechanism is established prior art.
+
 ## Main research track: anchor-based compression
 
 The target is a new lossless compression mechanism with measurable size,
@@ -29,6 +38,7 @@ See:
 - [Anchor-based compression model](ppc/docs/anchor-compression-model.md)
 - [Experiment program](ppc/docs/anchor-compression-experiments.md)
 - [Research roadmap](ppc/docs/anchor-compression-roadmap.md)
+- [Resident-cache byte results and scheduling separation](ppc/research/results/resident-cache-v1-2026-09-27/README.md)
 
 ## Current milestone: PPC1
 

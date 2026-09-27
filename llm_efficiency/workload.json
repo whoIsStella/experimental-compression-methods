@@ -1,0 +1,564 @@
+{
+  "schema": "synthetic-json-observation-history-v1",
+  "synthetic": true,
+  "frozen_before_first_measurement": true,
+  "purpose": "Non-novel token and simulated prefix-cache accounting baseline; not an interpretation of unspecified A B C D.",
+  "snapshot_event_counts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "first_minified_request_in_switch_policy": 13,
+  "tokenizer_encodings": [
+    "cl100k_base",
+    "o200k_base"
+  ],
+  "prefix_cache_block_sizes": [
+    16,
+    64,
+    128
+  ],
+  "prompt_prefix": "Summarize the current state using only this complete observation history.\n",
+  "prompt_suffix": "\nReturn a concise status report.",
+  "serialization": {
+    "pretty": {
+      "indent": 2,
+      "ensure_ascii": false
+    },
+    "minified": {
+      "separators": [
+        ",",
+        ":"
+      ],
+      "ensure_ascii": false
+    },
+    "key_order": "insertion order from this file"
+  },
+  "events": [
+    {
+      "step": 1,
+      "operation": "inspect_component",
+      "component": "scheduler",
+      "status": "queued",
+      "observations": {
+        "input_units": 80,
+        "completed_units": 8,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 2,
+      "operation": "inspect_component",
+      "component": "renderer",
+      "status": "running",
+      "observations": {
+        "input_units": 96,
+        "completed_units": 16,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 3,
+      "operation": "inspect_component",
+      "component": "storage",
+      "status": "verified",
+      "observations": {
+        "input_units": 112,
+        "completed_units": 24,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 4,
+      "operation": "inspect_component",
+      "component": "index",
+      "status": "waiting",
+      "observations": {
+        "input_units": 128,
+        "completed_units": 32,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 5,
+      "operation": "inspect_component",
+      "component": "scheduler",
+      "status": "queued",
+      "observations": {
+        "input_units": 64,
+        "completed_units": 40,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 6,
+      "operation": "inspect_component",
+      "component": "renderer",
+      "status": "running",
+      "observations": {
+        "input_units": 80,
+        "completed_units": 48,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 7,
+      "operation": "inspect_component",
+      "component": "storage",
+      "status": "verified",
+      "observations": {
+        "input_units": 96,
+        "completed_units": 56,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": true,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 8,
+      "operation": "inspect_component",
+      "component": "index",
+      "status": "waiting",
+      "observations": {
+        "input_units": 112,
+        "completed_units": 64,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 9,
+      "operation": "inspect_component",
+      "component": "scheduler",
+      "status": "queued",
+      "observations": {
+        "input_units": 128,
+        "completed_units": 72,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 10,
+      "operation": "inspect_component",
+      "component": "renderer",
+      "status": "running",
+      "observations": {
+        "input_units": 64,
+        "completed_units": 80,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 11,
+      "operation": "inspect_component",
+      "component": "storage",
+      "status": "verified",
+      "observations": {
+        "input_units": 80,
+        "completed_units": 88,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 12,
+      "operation": "inspect_component",
+      "component": "index",
+      "status": "waiting",
+      "observations": {
+        "input_units": 96,
+        "completed_units": 96,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 13,
+      "operation": "inspect_component",
+      "component": "scheduler",
+      "status": "queued",
+      "observations": {
+        "input_units": 112,
+        "completed_units": 104,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 14,
+      "operation": "inspect_component",
+      "component": "renderer",
+      "status": "running",
+      "observations": {
+        "input_units": 128,
+        "completed_units": 112,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": true,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 15,
+      "operation": "inspect_component",
+      "component": "storage",
+      "status": "verified",
+      "observations": {
+        "input_units": 64,
+        "completed_units": 120,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 16,
+      "operation": "inspect_component",
+      "component": "index",
+      "status": "waiting",
+      "observations": {
+        "input_units": 80,
+        "completed_units": 128,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 17,
+      "operation": "inspect_component",
+      "component": "scheduler",
+      "status": "queued",
+      "observations": {
+        "input_units": 96,
+        "completed_units": 136,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 18,
+      "operation": "inspect_component",
+      "component": "renderer",
+      "status": "running",
+      "observations": {
+        "input_units": 112,
+        "completed_units": 144,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 19,
+      "operation": "inspect_component",
+      "component": "storage",
+      "status": "verified",
+      "observations": {
+        "input_units": 128,
+        "completed_units": 152,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 20,
+      "operation": "inspect_component",
+      "component": "index",
+      "status": "waiting",
+      "observations": {
+        "input_units": 64,
+        "completed_units": 160,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 21,
+      "operation": "inspect_component",
+      "component": "scheduler",
+      "status": "queued",
+      "observations": {
+        "input_units": 80,
+        "completed_units": 168,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": true,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 22,
+      "operation": "inspect_component",
+      "component": "renderer",
+      "status": "running",
+      "observations": {
+        "input_units": 96,
+        "completed_units": 176,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 23,
+      "operation": "inspect_component",
+      "component": "storage",
+      "status": "verified",
+      "observations": {
+        "input_units": 112,
+        "completed_units": 184,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    },
+    {
+      "step": 24,
+      "operation": "inspect_component",
+      "component": "index",
+      "status": "waiting",
+      "observations": {
+        "input_units": 128,
+        "completed_units": 192,
+        "checks": [
+          "schema_valid",
+          "dependencies_loaded",
+          "checksum_verified"
+        ],
+        "flags": {
+          "retry_required": false,
+          "external_io": false
+        },
+        "message": "The component state was inspected and its current counters were recorded."
+      },
+      "next_action": "Inspect the next component and append its observation to the history."
+    }
+  ]
+}

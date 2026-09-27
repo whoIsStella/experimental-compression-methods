@@ -98,6 +98,14 @@ re-solve every optimum. Timing fields include instrumentation and are not
 codec throughput benchmarks. Logical reference positions exclude the full
 output sink, encoded input, metadata and Python overhead.
 
+At the checkpoint, **61 local research tests pass**. The full artifact audit
+passed on **8,227 frozen cases plus six exploratory cases**, replaying all
+**90,563 selected frames** and verifying recorded Git source blobs and local
+source hashes. Eight intentional corruptions were rejected, and an incomplete
+directory failed the full-domain requirement. GitHub CI at the preceding
+remote head failed before any job steps because of account billing/spending
+limits; that supplies no compiler, test or Rust-parity evidence.
+
 ## Reproduction and remaining work
 
 From repository root, with a new output directory:
