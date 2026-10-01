@@ -1,20 +1,9 @@
-notes.txt
-
-*.log
-*.tmp
-*.bak
-*.swp
-
 build/
-.vscode/
+out_bench/
+bench/corpus/
+rust/target/
+.DS_Store
 
-.venv/
 __pycache__/
-*.pyc
-
-target/
-
-cache/
-
-.lock
-*.lock
+*.py[cod]
+.venv/

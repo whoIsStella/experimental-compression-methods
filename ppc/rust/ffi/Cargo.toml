@@ -1,11 +1,12 @@
 [package]
-name = "ffi"
-version = "0.1.0"
-edition = "2024"
+name = "ppc-ffi"
+version = "0.2.0"
+edition = "2021"
 
 [lib]
 name = "ppc_rs"
 crate-type = ["cdylib"]
 
 [dependencies]
-core = { path = "../core" }
+libc = "0.2"
+ppc-core = { path = "../core" }

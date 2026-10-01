@@ -1,0 +1,275 @@
+{
+  "alphabet": [
+    "A",
+    "B"
+  ],
+  "anchor_length": 3,
+  "commit_sha": "6f3b07492e99a5e0e1403fac0d5544cedcb90fb1",
+  "counts": {
+    "seq_better": 28,
+    "seq_equal": 218,
+    "seq_worse": 10,
+    "split_better": 22,
+    "split_equal": 216,
+    "split_worse": 18
+  },
+  "elapsed_seconds": 0.20445442700292915,
+  "length": 8,
+  "max_length": 10,
+  "max_match": null,
+  "metadata_model": "n,k known; w=max(1,ceil(log2(n))); literal=1+8 bits; match=1+2w bits; MO raw anchor=8k+w; seq side=1 bit/extension; split stream-count=w bits. Rescore selected parses only.",
+  "metrics": {
+    "max_fixed_anchor_split_gap": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAB",
+        "1": "AAAAAAAA",
+        "2": "AAABBAAA"
+      },
+      "histogram": {
+        "0": 106,
+        "1": 130,
+        "2": 20
+      },
+      "max": 2,
+      "max_witness": "AAABBAAA"
+    },
+    "seq_depth": {
+      "first_witness_by_value": {
+        "1": "AAAAAAAA",
+        "2": "AAAAAAAB"
+      },
+      "histogram": {
+        "1": 202,
+        "2": 54
+      },
+      "max": 2,
+      "max_witness": "AAAAAAAB"
+    },
+    "seq_fixed_representative_max_depth": {
+      "first_witness_by_value": {
+        "1": "AAAAABBA",
+        "2": "AAAAAAAA"
+      },
+      "histogram": {
+        "1": 70,
+        "2": 186
+      },
+      "max": 2,
+      "max_witness": "AAAAAAAA"
+    },
+    "seq_fixed_representative_max_switches": {
+      "first_witness_by_value": {
+        "1": "AAAAAAAA",
+        "2": "AAAAAAAB",
+        "3": "AABBBABA"
+      },
+      "histogram": {
+        "1": 90,
+        "2": 162,
+        "3": 4
+      },
+      "max": 3,
+      "max_witness": "AABBBABA"
+    },
+    "seq_gain": {
+      "first_witness_by_value": {
+        "-1": "AAAAAAAA",
+        "0": "AAAAAAAB",
+        "1": "AAABAAAA"
+      },
+      "histogram": {
+        "-1": 10,
+        "0": 218,
+        "1": 28
+      },
+      "max": 1,
+      "max_witness": "AAABAAAA"
+    },
+    "seq_midpoint_regret": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAA",
+        "1": "AAAAAAAB"
+      },
+      "histogram": {
+        "0": 170,
+        "1": 86
+      },
+      "max": 1,
+      "max_witness": "AAAAAAAB"
+    },
+    "seq_prefix_gain": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAA",
+        "1": "AAAAAAAB"
+      },
+      "histogram": {
+        "0": 194,
+        "1": 62
+      },
+      "max": 1,
+      "max_witness": "AAAAAAAB"
+    },
+    "seq_saving_erased_by_metadata": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAA"
+      },
+      "histogram": {
+        "0": 256
+      },
+      "max": 0,
+      "max_witness": "AAAAAAAA"
+    },
+    "seq_switches": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAA",
+        "1": "AAAAABAB",
+        "2": "AABABBBB"
+      },
+      "histogram": {
+        "0": 218,
+        "1": 36,
+        "2": 2
+      },
+      "max": 2,
+      "max_witness": "AABABBBB"
+    },
+    "split_depth": {
+      "first_witness_by_value": {
+        "1": "AAAAAAAA",
+        "2": "AAAAAAAB"
+      },
+      "histogram": {
+        "1": 216,
+        "2": 40
+      },
+      "max": 2,
+      "max_witness": "AAAAAAAB"
+    },
+    "split_fixed_representative_max_depth": {
+      "first_witness_by_value": {
+        "1": "AAAAABBA",
+        "2": "AAAAAAAA"
+      },
+      "histogram": {
+        "1": 142,
+        "2": 114
+      },
+      "max": 2,
+      "max_witness": "AAAAAAAA"
+    },
+    "split_gain": {
+      "first_witness_by_value": {
+        "-1": "AAAAAAAA",
+        "0": "AAAAAAAB",
+        "1": "AAABAABA"
+      },
+      "histogram": {
+        "-1": 18,
+        "0": 216,
+        "1": 22
+      },
+      "max": 1,
+      "max_witness": "AAABAABA"
+    },
+    "split_gap": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAA",
+        "1": "AAAABAAA"
+      },
+      "histogram": {
+        "0": 242,
+        "1": 14
+      },
+      "max": 1,
+      "max_witness": "AAAABAAA"
+    },
+    "split_midpoint_regret": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAA",
+        "1": "AAAAAAAB",
+        "2": "AAABAAAB"
+      },
+      "histogram": {
+        "0": 94,
+        "1": 118,
+        "2": 44
+      },
+      "max": 2,
+      "max_witness": "AAABAAAB"
+    },
+    "split_parallelism": {
+      "first_witness_by_value": {
+        "1": "AAAAAAAB",
+        "5/4": "AAAAAAAA",
+        "6/5": "AAAAAABA",
+        "7/5": "AAAAABBA",
+        "7/6": "AAABABBB"
+      },
+      "histogram": {
+        "1": 90,
+        "5/4": 20,
+        "6/5": 108,
+        "7/5": 32,
+        "7/6": 6
+      },
+      "max": "7/5",
+      "max_witness": "AAAAABBA"
+    },
+    "split_prefix_gain": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAA",
+        "1": "AAAAAAAB"
+      },
+      "histogram": {
+        "0": 208,
+        "1": 48
+      },
+      "max": 1,
+      "max_witness": "AAAAAAAB"
+    },
+    "split_saving_erased_by_metadata": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAA"
+      },
+      "histogram": {
+        "0": 256
+      },
+      "max": 0,
+      "max_witness": "AAAAAAAA"
+    },
+    "split_span": {
+      "first_witness_by_value": {
+        "4": "AAAAAAAA",
+        "5": "AAAAAAAB",
+        "6": "AAABABBB",
+        "7": "ABBBAAAB"
+      },
+      "histogram": {
+        "4": 20,
+        "5": 190,
+        "6": 44,
+        "7": 2
+      },
+      "max": 7,
+      "max_witness": "ABBBAAAB"
+    }
+  },
+  "min_match": 2,
+  "model_version": "ppc-mo-unit-phrase-v1",
+  "platform": "Linux-7.0.9+parrot7-amd64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "raw_file": "n08.jsonl.gz",
+  "raw_sha256": "ce19d138159df9dab0f1494b4a3be885c726c0f847371a3fc003a8e86fffcf7b",
+  "schema_version": 1,
+  "selection": "Existing BFS representative per anchor; existing best-anchor tie breaks. Secondary metrics are not globally optimized.",
+  "source_sha256": {
+    "ppc/research/middle_out/__init__.py": "e19ff1451a4dfa39e54e430d97afef4c76cb7383cebeb718ee9b7fa0ae729f2b",
+    "ppc/research/middle_out/characterize.py": "a76cd89bdcf5bb0eed7a6d7fbc3a53baa3654ade7d13e6f2c011f2148e40fa50",
+    "ppc/research/middle_out/cli.py": "fd9497c28aeb6adeaa866d1b01703c5621a93d989495d218a230a9892f6aa324",
+    "ppc/research/middle_out/exhaustive.py": "6290fa672906961e854330e5c8413b316208fabfb1a15d1d102d349305919378",
+    "ppc/research/middle_out/model.py": "497639e7781db675dd89ba30cf54ce00dfd5ca70930f0ee0902f81ca7cc8e9c0",
+    "ppc/research/middle_out/r1_followup.py": "1143f3b4d16db647143f5ee1c61188a8dbc5a63abf3ad623384376b1a47c971d",
+    "ppc/research/middle_out/search.py": "37a38c3f4cb3f6025c0dd371b4c7b48895fdb38b3c823d1b1b7564adc5945e7d"
+  },
+  "strings": 256
+}

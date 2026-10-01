@@ -1,0 +1,166 @@
+{
+  "alphabet": [
+    "A",
+    "B"
+  ],
+  "anchor_length": 4,
+  "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+  "domain": "all binary strings",
+  "elapsed_seconds": 4.993029386008857,
+  "exhaustive": true,
+  "inputs": 1024,
+  "length": 10,
+  "max_length": 12,
+  "metrics": {
+    "adaptive_gain_vs_fixed": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 1024
+      }
+    },
+    "cache_penalty": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 1024
+      }
+    },
+    "forced_adaptive_gain_vs_fixed": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 1024
+      }
+    },
+    "forced_cache_penalty": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 1024
+      }
+    },
+    "gain_vs_all_directional": {
+      "first_witness_by_value": {
+        "-1": "AAAAAAAAAA",
+        "0": "AAAAAAAAAB"
+      },
+      "histogram": {
+        "-1": 32,
+        "0": 992
+      }
+    },
+    "gain_vs_midpoint": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 1024
+      }
+    },
+    "gain_vs_prefix": {
+      "first_witness_by_value": {
+        "0": "AAAAAAAAAA"
+      },
+      "histogram": {
+        "0": 1024
+      }
+    },
+    "gain_vs_rolling": {
+      "first_witness_by_value": {
+        "-1": "AAAAAAAAAA",
+        "0": "AAAAAAAAAB"
+      },
+      "histogram": {
+        "-1": 32,
+        "0": 992
+      }
+    }
+  },
+  "min_match": 4,
+  "model": "resident-cache-byte-v1",
+  "modes": {
+    "LR": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 25044,
+      "max_forced_reference_bytes": 6,
+      "raw_selected": 1024
+    },
+    "RL": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 25044,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 1024
+    },
+    "anchor": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 25044,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 1024
+    },
+    "forward": {
+      "effective_frame_bytes_sum": 21472,
+      "forced_frame_bytes_sum": 23068,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 992
+    },
+    "midpoint": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 26624,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 1024
+    },
+    "pinned-forward": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 24046,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 1024
+    },
+    "pinned-reverse": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 24046,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 1024
+    },
+    "prefix": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 25070,
+      "max_forced_reference_bytes": 6,
+      "raw_selected": 1024
+    },
+    "reverse": {
+      "effective_frame_bytes_sum": 21472,
+      "forced_frame_bytes_sum": 23068,
+      "max_forced_reference_bytes": 8,
+      "raw_selected": 992
+    },
+    "suffix": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 25070,
+      "max_forced_reference_bytes": 6,
+      "raw_selected": 1024
+    },
+    "unrestricted": {
+      "effective_frame_bytes_sum": 21504,
+      "forced_frame_bytes_sum": 25044,
+      "max_forced_reference_bytes": 10,
+      "raw_selected": 1024
+    }
+  },
+  "note": "Exact static-byte diagnostic model; logical reference bytes exclude sink, encoded input and Python overhead. Timings include instrumentation; not throughput benchmarks.",
+  "platform": "Linux-7.0.9+parrot7-amd64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "raw_file": "n10.jsonl.gz",
+  "raw_sha256": "44e9dc4d17d15ea0894317b09a0d4ae7d6dc359c8bf7b785f74d88a9848f1b16",
+  "source_sha256": {
+    "ppc/docs/resident-cache-experiment.md": "07ed981a283da5391f9f2b235097702ecacf54debf1f9b27b97e00447a15af12",
+    "ppc/research/anchor_compression/cache_experiment.py": "ae3e96d874d4b06a0aaf987219b42bdd7407a6989777bb12d2eecaaa5706ab38",
+    "ppc/research/anchor_compression/cache_format.py": "3e37420557555aeae28487b6dd2d5cacbcef0da073d80ba0a2b73046c7271123",
+    "ppc/research/anchor_compression/cache_search.py": "71f5f855e9aa1a10b4b111dbd0ac10ec0da0471e7600441dc1d26bc55c832d60"
+  },
+  "window": 2
+}

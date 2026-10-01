@@ -1,81 +1,219 @@
-pub struct Params { pub level:u32, pub window_kib:u32, pub quantum:u32 }
+use std::collections::HashMap;
 
-#[derive(Clone, Copy)]
-pub enum Tok { Lit(u8), Match{ len:u32, dist:u32 } }
+const MAGIC: &[u8; 4] = b"PPC1";
+const HEADER_SIZE: usize = 12;
+const MIN_MATCH: usize = 4;
+const MAX_MATCH: usize = 131;
+const MAX_LITERAL: usize = 128;
+const MAX_DISTANCE: usize = 65_535;
 
-pub fn encode_lz_comprez_out(x: &[u8], _p: &Params) -> Vec<Tok> {
-    let n=x.len(); let m=n/2; let mut t=Vec::with_capacity(n);
-    let mut step=0usize;
-    loop {
-        let mut prog=false;
-        if m>=step && m-step<n { t.push(Tok::Lit(x[m-step])); prog=true; }
-        if step>0 && m+step<n { t.push(Tok::Lit(x[m+step])); prog=true; }
-        if !prog { break; } step+=1;
-    }
-    t
+#[derive(Clone, Copy, Debug)]
+pub struct Params {
+    pub window_bytes: usize,
 }
 
-// Trivial "container" and "rans" stubs for parity
-pub fn rans_encode_stub(t:&[Tok])->Vec<u8>{
-    let mut bs=Vec::with_capacity(8+t.len()*2);
-    bs.extend_from_slice(&(t.len() as u64).to_le_bytes());
-    for tk in t {
-        match tk {
-            Tok::Lit(b) => { bs.push(0); bs.push(*b); }
-            Tok::Match{len,dist} => {
-                bs.push(1);
-                bs.extend_from_slice(&len.to_le_bytes());
-                bs.extend_from_slice(&dist.to_le_bytes());
+impl Default for Params {
+    fn default() -> Self {
+        Self {
+            window_bytes: 64 * 1024,
+        }
+    }
+}
+
+fn key4(data: &[u8], pos: usize) -> u32 {
+    u32::from(data[pos])
+        | (u32::from(data[pos + 1]) << 8)
+        | (u32::from(data[pos + 2]) << 16)
+        | (u32::from(data[pos + 3]) << 24)
+}
+
+fn flush_literals(data: &[u8], mut begin: usize, end: usize, out: &mut Vec<u8>) {
+    while begin < end {
+        let len = usize::min(MAX_LITERAL, end - begin);
+        out.push((len - 1) as u8);
+        out.extend_from_slice(&data[begin..begin + len]);
+        begin += len;
+    }
+}
+
+pub fn encode(data: &[u8], params: Params) -> Vec<u8> {
+    let window = params
+        .window_bytes
+        .max(MIN_MATCH)
+        .min(MAX_DISTANCE);
+
+    let mut out = Vec::with_capacity(data.len() + HEADER_SIZE);
+    out.extend_from_slice(MAGIC);
+    out.extend_from_slice(&(data.len() as u64).to_le_bytes());
+
+    let mut last: HashMap<u32, usize> = HashMap::new();
+    let mut literal_begin = 0usize;
+    let mut pos = 0usize;
+
+    while pos < data.len() {
+        let mut match_len = 0usize;
+        let mut match_dist = 0usize;
+
+        if pos + MIN_MATCH <= data.len() {
+            let key = key4(data, pos);
+            if let Some(&previous) = last.get(&key) {
+                if pos > previous {
+                    let dist = pos - previous;
+                    if dist <= window && dist <= MAX_DISTANCE {
+                        let max_len = usize::min(MAX_MATCH, data.len() - pos);
+                        let mut len = 0usize;
+
+                        while len < max_len
+                            && data[previous + (len % dist)] == data[pos + len]
+                        {
+                            len += 1;
+                        }
+
+                        if len >= MIN_MATCH {
+                            match_len = len;
+                            match_dist = dist;
+                        }
+                    }
+                }
+            }
+        }
+
+        if match_len >= MIN_MATCH {
+            flush_literals(data, literal_begin, pos, &mut out);
+
+            out.push(0x80 | ((match_len - MIN_MATCH) as u8));
+            out.push((match_dist & 0xff) as u8);
+            out.push(((match_dist >> 8) & 0xff) as u8);
+
+            let end = pos + match_len;
+            for i in pos..end {
+                if i + MIN_MATCH <= data.len() {
+                    last.insert(key4(data, i), i);
+                }
+            }
+
+            pos = end;
+            literal_begin = pos;
+        } else {
+            if pos + MIN_MATCH <= data.len() {
+                last.insert(key4(data, pos), pos);
+            }
+            pos += 1;
+
+            if pos - literal_begin == MAX_LITERAL {
+                flush_literals(data, literal_begin, pos, &mut out);
+                literal_begin = pos;
             }
         }
     }
-    bs
-}
-pub fn rans_decode_stub(bs:&[u8])->Vec<Tok>{
-    if bs.len()<8 {return vec![];}
-    let mut nbuf=[0u8;8]; nbuf.copy_from_slice(&bs[0..8]);
-    let m = u64::from_le_bytes(nbuf);
-    let mut i=8usize; let mut v=Vec::with_capacity(m as usize);
-    for _ in 0..m {
-        if i>=bs.len(){ break; }
-        let ty=bs[i]; i+=1;
-        if ty==0 { if i<bs.len(){ v.push(Tok::Lit(bs[i])); i+=1; } }
-        else {
-            if i+8<=bs.len(){ i+=8; } // skip len/dist in stub
-            v.push(Tok::Match{len:0,dist:0});
-        }
-    }
-    v
-}
-pub fn wrap_container(payload:&[u8])->Vec<u8>{
-    let mut out=Vec::with_capacity(12+payload.len());
-    out.extend_from_slice(b"PP\x01\x00");
-    out.extend_from_slice(&(payload.len() as u64).to_le_bytes());
-    out.extend_from_slice(payload);
+
+    flush_literals(data, literal_begin, data.len(), &mut out);
     out
 }
-pub fn unwrap_container(bs: &[u8]) -> Option<&[u8]> {
-    const HEADER: usize = 12;
 
-    if bs.len() < HEADER { return None; }
-    if &bs[0..3] != b"PP\x01" { return None; }
+pub fn decode(data: &[u8]) -> Result<Vec<u8>, String> {
+    if data.len() < HEADER_SIZE {
+        return Err("truncated header".into());
+    }
+    if &data[..4] != MAGIC {
+        return Err("bad magic".into());
+    }
 
-    let mut lenb = [0u8; 8];
-    lenb.copy_from_slice(&bs[4..12]);
-    let len = u64::from_le_bytes(lenb) as usize;
+    let mut len_bytes = [0u8; 8];
+    len_bytes.copy_from_slice(&data[4..12]);
+    let expected_u64 = u64::from_le_bytes(len_bytes);
+    let expected = usize::try_from(expected_u64)
+        .map_err(|_| "decoded size is too large".to_string())?;
 
-    let end = HEADER.checked_add(len)?;
-    if end > bs.len() { return None; }
+    let mut out = Vec::with_capacity(expected);
+    let mut i = HEADER_SIZE;
 
-    Some(&bs[HEADER..end])
+    while out.len() < expected {
+        if i >= data.len() {
+            return Err("truncated token stream".into());
+        }
+
+        let tag = data[i];
+        i += 1;
+
+        if tag & 0x80 == 0 {
+            let len = usize::from(tag) + 1;
+            if i + len > data.len() || out.len() + len > expected {
+                return Err("invalid literal run".into());
+            }
+            out.extend_from_slice(&data[i..i + len]);
+            i += len;
+        } else {
+            let len = usize::from(tag & 0x7f) + MIN_MATCH;
+            if i + 2 > data.len() {
+                return Err("truncated match".into());
+            }
+
+            let dist = usize::from(data[i]) | (usize::from(data[i + 1]) << 8);
+            i += 2;
+
+            if dist == 0 || dist > out.len() || out.len() + len > expected {
+                return Err("invalid match".into());
+            }
+
+            for _ in 0..len {
+                let value = out[out.len() - dist];
+                out.push(value);
+            }
+        }
+    }
+
+    if i != data.len() {
+        return Err("trailing bytes".into());
+    }
+
+    Ok(out)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::{decode, encode, Params};
 
-// pub fn unwrap_container<const L: /* Type */>(bs:&[u8])->Option<&[u8]>{
-//     if bs.len()<12 {return None;}
-//     if &bs[0..3]!=b"PP\x01" {return None;}
-//     let mut lenb=[0u8;8]; lenb.copy_from_slice(&bs[4..12]);
-//     let L = u64::from_le_bytes(lenb) as usize;
-//     if 12+L>bs.len(){return None;}
-//     Some(&bs[12..12+l])
-// }
+    fn round_trip(data: &[u8]) {
+        let encoded = encode(data, Params::default());
+        let decoded = decode(&encoded).expect("decode failed");
+        assert_eq!(decoded, data);
+    }
+
+    #[test]
+    fn empty_round_trip() {
+        round_trip(b"");
+    }
+
+    #[test]
+    fn repeated_data_compresses_and_round_trips() {
+        let data = vec![b'A'; 4096];
+        let encoded = encode(&data, Params::default());
+        assert!(encoded.len() < data.len());
+        assert_eq!(decode(&encoded).unwrap(), data);
+    }
+
+    #[test]
+    fn mixed_data_round_trips() {
+        round_trip(b"compression compression compression 1234567890");
+    }
+
+    #[test]
+    fn deterministic_random_round_trip() {
+        let mut x = 0x1234_5678u32;
+        let mut data = vec![0u8; 8192];
+        for byte in &mut data {
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            *byte = (x & 0xff) as u8;
+        }
+        round_trip(&data);
+    }
+
+    #[test]
+    fn corruption_is_rejected() {
+        let bad = b"PPC1\x01\x00\x00\x00\x00\x00\x00\x00";
+        assert!(decode(bad).is_err());
+    }
+}

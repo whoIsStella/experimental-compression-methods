@@ -1,0 +1,2093 @@
+{
+  "all_round_trips_valid": true,
+  "configuration": {
+    "seed": 20260926,
+    "size": 65536,
+    "trials": 5,
+    "warmups": 1
+  },
+  "corpus_sha256": {
+    "adversarial_left_right": "bf61c78f74c5b0f1dc7e3acf5efc45e15cfb5c5ea21da3afe358328bfdbd3500",
+    "mixed": "2c31fcf0b9abe740e1b98b2a84a0714e1ad5d3e5db922889f329655be3e1cf9a",
+    "random": "bc3b0ddfcdcf792366ff165ba315604d1e9b3085ae00e9ac2ccf1919f5fefaa9",
+    "repetition": "3587a32c6b526422d599721c3ac185dddb8d9d6d409272f550869cb2ecf072bc",
+    "source_text": "e8c61fc9ee134be9e2bb3de906951d88cb7c9835ea9cfd8f9ad10e59293b5b2c",
+    "structured_records": "24513a1d3cba3c60295ed04461e44ee656d65c554c1abff3c85e4f210f5810c3"
+  },
+  "environment": {
+    "machine": "x86_64",
+    "platform": "Linux-6.18.44-x86_64-with-glibc2.39",
+    "ppc1": {
+      "binding_sha256": "a5e695df2d63623d508898f045ec7056d0185fb21bf2218c5e2674d4f8e3911f",
+      "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0",
+      "flags": [
+        "-O3",
+        "-std=c++17",
+        "-shared",
+        "-fPIC"
+      ],
+      "header_sha256": "56cf2a74b649f5c32687eb50d1e5d67ccd91b87d4e58cae94b74be81f9803384",
+      "note": "Binding allocates and copies output before Python receives it; native allocations are untraced.",
+      "source_sha256": "4b1e39124d60396855010cefcc415ee34b0aa886f299e75826b9c4cab38b9b26"
+    },
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "versions": {
+      "libzstd": "1.5.7",
+      "zlib": "1.3.2",
+      "zstandard": "0.25.0"
+    }
+  },
+  "methodology": [
+    "Six deterministic synthetic corpus classes; no representative real-world corpus claim.",
+    "Actual serialized encoded bytes include all codec framing.",
+    "In-process warmed wall-clock timings; median and every sample retained.",
+    "Every timed invocation is checked outside its timed interval; memory passes are separate.",
+    "Python tracemalloc peaks omit unregistered native allocations and are not comparable total-memory figures across codecs.",
+    "Timings compare these implementations, not intrinsic algorithm complexity; Python vs native is a confounder.",
+    "Measured Pareto dominance uses bytes, encode median, decode median only; no statistical superiority claim."
+  ],
+  "provenance": {
+    "command": "python -m ppc.research.anchor_compression.benchmark --size 65536 --warmups 1 --trials 5 --ppc1-source-root ppc --output ppc/research/results/anchor-baseline-2026-09-26/results.json",
+    "upstream_baseline_commit": "abb15237f8d218f3fc53e4550c44e10875ba3bb2",
+    "upstream_repository": "whoIsStella/compress_research"
+  },
+  "results": [
+    {
+      "codec": "ppc-anchor",
+      "compression_ratio": 8.38807116344554,
+      "corpus": "source_text",
+      "decode": {
+        "max_seconds": 0.002086593999820252,
+        "median_seconds": 0.0019071840001743112,
+        "mib_per_second": 32.77082861133885,
+        "min_seconds": 0.0017528309999761404,
+        "samples_seconds": [
+          0.0017528309999761404,
+          0.002086593999820252,
+          0.001936687999886999,
+          0.0019071840001743112,
+          0.001792349999959697
+        ]
+      },
+      "dominated_by": [
+        "ppc-forward",
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3",
+        "ppc1-native"
+      ],
+      "encode": {
+        "max_seconds": 0.02942761799999971,
+        "median_seconds": 0.026872959000002083,
+        "mib_per_second": 2.325758023148666,
+        "min_seconds": 0.025770066999939445,
+        "samples_seconds": [
+          0.02680996399999458,
+          0.025770066999939445,
+          0.026872959000002083,
+          0.02942761799999971,
+          0.027718632999949477
+        ]
+      },
+      "encoded_bytes": 7813,
+      "encoded_fraction": 0.1192169189453125,
+      "implementation": "Python research prototype; default codec parameters",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 142524,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-forward",
+      "compression_ratio": 8.752136752136753,
+      "corpus": "source_text",
+      "decode": {
+        "max_seconds": 0.0017255700001896912,
+        "median_seconds": 0.0016456189998734772,
+        "mib_per_second": 37.979629552651794,
+        "min_seconds": 0.001621634000002814,
+        "samples_seconds": [
+          0.0017255700001896912,
+          0.001621634000002814,
+          0.0016375069999412517,
+          0.0017186089999086107,
+          0.0016456189998734772
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3",
+        "ppc1-native"
+      ],
+      "encode": {
+        "max_seconds": 0.024568435999981375,
+        "median_seconds": 0.023690314000077706,
+        "mib_per_second": 2.6382090165539807,
+        "min_seconds": 0.023193574999822886,
+        "samples_seconds": [
+          0.024568435999981375,
+          0.023193574999822886,
+          0.02342047799993452,
+          0.023690314000077706,
+          0.02390214299998661
+        ]
+      },
+      "encoded_bytes": 7488,
+      "encoded_fraction": 0.1142578125,
+      "implementation": "Python research prototype; same format, forward-only ablation",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 148997,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-1",
+      "compression_ratio": 17.64566505115778,
+      "corpus": "source_text",
+      "decode": {
+        "max_seconds": 4.581899997901928e-05,
+        "median_seconds": 4.522800008999184e-05,
+        "mib_per_second": 1381.887323685359,
+        "min_seconds": 4.504799994720088e-05,
+        "samples_seconds": [
+          4.581899997901928e-05,
+          4.522800008999184e-05,
+          4.525800000010349e-05,
+          4.504799994720088e-05,
+          4.515799992077518e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.00010205399985352415,
+        "median_seconds": 7.872900005168049e-05,
+        "mib_per_second": 793.8624897937583,
+        "min_seconds": 7.300000015675323e-05,
+        "samples_seconds": [
+          0.00010205399985352415,
+          7.872900005168049e-05,
+          8.989499997369421e-05,
+          7.474199992429931e-05,
+          7.300000015675323e-05
+        ]
+      },
+      "encoded_bytes": 3714,
+      "encoded_fraction": 0.056671142578125,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-6",
+      "compression_ratio": 18.301033230941076,
+      "corpus": "source_text",
+      "decode": {
+        "max_seconds": 7.176799999797367e-05,
+        "median_seconds": 4.480699999476201e-05,
+        "mib_per_second": 1394.871337230931,
+        "min_seconds": 4.4718000026477966e-05,
+        "samples_seconds": [
+          7.176799999797367e-05,
+          4.507800008468621e-05,
+          4.472699993129936e-05,
+          4.4718000026477966e-05,
+          4.480699999476201e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.00034451900000931346,
+        "median_seconds": 0.00032676199998604716,
+        "mib_per_second": 191.27071080073193,
+        "min_seconds": 0.0003190500001437613,
+        "samples_seconds": [
+          0.00032676199998604716,
+          0.000340351999966515,
+          0.0003190500001437613,
+          0.00034451900000931346,
+          0.0003199919999588019
+        ]
+      },
+      "encoded_bytes": 3581,
+      "encoded_fraction": 0.0546417236328125,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "gzip-6",
+      "compression_ratio": 18.239910937934873,
+      "corpus": "source_text",
+      "decode": {
+        "max_seconds": 4.698099996858218e-05,
+        "median_seconds": 4.665000005843467e-05,
+        "mib_per_second": 1339.7641998223219,
+        "min_seconds": 4.572900002131064e-05,
+        "samples_seconds": [
+          4.656000010072603e-05,
+          4.665000005843467e-05,
+          4.698099996858218e-05,
+          4.669999998441199e-05,
+          4.572900002131064e-05
+        ]
+      },
+      "dominated_by": [
+        "zlib-6",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0003515600001264829,
+        "median_seconds": 0.00033306199998150987,
+        "mib_per_second": 187.65274934837876,
+        "min_seconds": 0.00032129400005942443,
+        "samples_seconds": [
+          0.0003361569999924541,
+          0.00032129400005942443,
+          0.0003515600001264829,
+          0.00032687299994904606,
+          0.00033306199998150987
+        ]
+      },
+      "encoded_bytes": 3593,
+      "encoded_fraction": 0.0548248291015625,
+      "implementation": "Python wrapper around native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 207868,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-1",
+      "compression_ratio": 20.838155802861685,
+      "corpus": "source_text",
+      "decode": {
+        "max_seconds": 2.1812999875692185e-05,
+        "median_seconds": 2.161299994440924e-05,
+        "mib_per_second": 2891.778103953923,
+        "min_seconds": 2.1432000039567356e-05,
+        "samples_seconds": [
+          2.1812999875692185e-05,
+          2.144299992323795e-05,
+          2.1642999854520895e-05,
+          2.1432000039567356e-05,
+          2.161299994440924e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 7.387100004052627e-05,
+        "median_seconds": 3.886800004693214e-05,
+        "mib_per_second": 1608.0065844533501,
+        "min_seconds": 3.813700004684506e-05,
+        "samples_seconds": [
+          7.387100004052627e-05,
+          4.062199991494708e-05,
+          3.886800004693214e-05,
+          3.813700004684506e-05,
+          3.8577999930566875e-05
+        ]
+      },
+      "encoded_bytes": 3145,
+      "encoded_fraction": 0.0479888916015625,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-3",
+      "compression_ratio": 21.086229086229086,
+      "corpus": "source_text",
+      "decode": {
+        "max_seconds": 3.692500013130484e-05,
+        "median_seconds": 2.25640001190186e-05,
+        "mib_per_second": 2769.898939475736,
+        "min_seconds": 2.2264000108407345e-05,
+        "samples_seconds": [
+          3.692500013130484e-05,
+          2.2594000029130257e-05,
+          2.25640001190186e-05,
+          2.2264000108407345e-05,
+          2.2274000002653338e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 6.322600006569701e-05,
+        "median_seconds": 4.93549998736853e-05,
+        "mib_per_second": 1266.3357341699284,
+        "min_seconds": 4.8161999984586146e-05,
+        "samples_seconds": [
+          6.322600006569701e-05,
+          5.332000000635162e-05,
+          4.93549998736853e-05,
+          4.883400015387451e-05,
+          4.8161999984586146e-05
+        ]
+      },
+      "encoded_bytes": 3108,
+      "encoded_fraction": 0.04742431640625,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc1-native",
+      "compression_ratio": 13.382887482131917,
+      "corpus": "source_text",
+      "decode": {
+        "max_seconds": 4.789200011146022e-05,
+        "median_seconds": 4.610899986801087e-05,
+        "mib_per_second": 1355.483748919064,
+        "min_seconds": 4.512800001066353e-05,
+        "samples_seconds": [
+          4.514800002652919e-05,
+          4.610899986801087e-05,
+          4.789200011146022e-05,
+          4.6440000005532056e-05,
+          4.512800001066353e-05
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0007453530001839681,
+        "median_seconds": 0.0006149260000256618,
+        "mib_per_second": 101.63824589851751,
+        "min_seconds": 0.0006015760000082082,
+        "samples_seconds": [
+          0.0006067340000299737,
+          0.0006015760000082082,
+          0.0007453530001839681,
+          0.000649729000087973,
+          0.0006149260000256618
+        ]
+      },
+      "encoded_bytes": 4897,
+      "encoded_fraction": 0.0747222900390625,
+      "implementation": "unchanged C++ PPC1 reference through ctypes; 64KiB window; -O3",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65913,
+      "python_traced_encode_peak_bytes": 5274,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-anchor",
+      "compression_ratio": 4.001709714843988,
+      "corpus": "structured_records",
+      "decode": {
+        "max_seconds": 0.004158074999850214,
+        "median_seconds": 0.0038015179998183157,
+        "mib_per_second": 16.440800754589887,
+        "min_seconds": 0.003786705999800688,
+        "samples_seconds": [
+          0.0038015179998183157,
+          0.0037941670000236627,
+          0.004158074999850214,
+          0.003786705999800688,
+          0.0038045229998715513
+        ]
+      },
+      "dominated_by": [
+        "ppc-forward",
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3",
+        "ppc1-native"
+      ],
+      "encode": {
+        "max_seconds": 0.034035351000056835,
+        "median_seconds": 0.03269857700001921,
+        "mib_per_second": 1.9113981626773322,
+        "min_seconds": 0.03229704200020933,
+        "samples_seconds": [
+          0.03229704200020933,
+          0.03283862700004647,
+          0.034035351000056835,
+          0.03269857700001921,
+          0.03241114299999026
+        ]
+      },
+      "encoded_bytes": 16377,
+      "encoded_fraction": 0.2498931884765625,
+      "implementation": "Python research prototype; default codec parameters",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 255423,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-forward",
+      "compression_ratio": 4.218331616889804,
+      "corpus": "structured_records",
+      "decode": {
+        "max_seconds": 0.003733165000085137,
+        "median_seconds": 0.003599212999915835,
+        "mib_per_second": 17.364907273190422,
+        "min_seconds": 0.003581185999792069,
+        "samples_seconds": [
+          0.0036085970000385714,
+          0.003733165000085137,
+          0.003599212999915835,
+          0.003597200000058365,
+          0.003581185999792069
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3",
+        "ppc1-native"
+      ],
+      "encode": {
+        "max_seconds": 0.03207593799993447,
+        "median_seconds": 0.02970398499996918,
+        "mib_per_second": 2.1040947872840916,
+        "min_seconds": 0.029212924999910683,
+        "samples_seconds": [
+          0.02970398499996918,
+          0.030402607000041826,
+          0.03207593799993447,
+          0.02964189199997236,
+          0.029212924999910683
+        ]
+      },
+      "encoded_bytes": 15536,
+      "encoded_fraction": 0.237060546875,
+      "implementation": "Python research prototype; same format, forward-only ablation",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 261362,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-1",
+      "compression_ratio": 6.7884814584628135,
+      "corpus": "structured_records",
+      "decode": {
+        "max_seconds": 6.357600000228558e-05,
+        "median_seconds": 6.126200014477945e-05,
+        "mib_per_second": 1020.2082833125723,
+        "min_seconds": 6.068199991204892e-05,
+        "samples_seconds": [
+          6.357600000228558e-05,
+          6.225400011317106e-05,
+          6.106199998612283e-05,
+          6.068199991204892e-05,
+          6.126200014477945e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0001712379998934921,
+        "median_seconds": 0.00014687199995933042,
+        "mib_per_second": 425.5406069046963,
+        "min_seconds": 0.00013024600002609077,
+        "samples_seconds": [
+          0.00016631999983474088,
+          0.0001712379998934921,
+          0.00014687199995933042,
+          0.000142625000080443,
+          0.00013024600002609077
+        ]
+      },
+      "encoded_bytes": 9654,
+      "encoded_fraction": 0.147308349609375,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-6",
+      "compression_ratio": 8.858610435252771,
+      "corpus": "structured_records",
+      "decode": {
+        "max_seconds": 7.287900007213466e-05,
+        "median_seconds": 5.8849000197369605e-05,
+        "mib_per_second": 1062.04013305894,
+        "min_seconds": 5.783699998573866e-05,
+        "samples_seconds": [
+          5.885899986424192e-05,
+          5.783699998573866e-05,
+          7.287900007213466e-05,
+          5.8849000197369605e-05,
+          5.810700008623826e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 0.0007902199999989534,
+        "median_seconds": 0.0006928139998763072,
+        "mib_per_second": 90.2118028953782,
+        "min_seconds": 0.0006908310001563223,
+        "samples_seconds": [
+          0.0006967389999772422,
+          0.0006912820001616637,
+          0.0007902199999989534,
+          0.0006928139998763072,
+          0.0006908310001563223
+        ]
+      },
+      "encoded_bytes": 7398,
+      "encoded_fraction": 0.112884521484375,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "gzip-6",
+      "compression_ratio": 8.844264507422402,
+      "corpus": "structured_records",
+      "decode": {
+        "max_seconds": 7.634499979758402e-05,
+        "median_seconds": 6.170300002850126e-05,
+        "mib_per_second": 1012.9167134682365,
+        "min_seconds": 6.062100010240101e-05,
+        "samples_seconds": [
+          6.0642000107691274e-05,
+          7.634499979758402e-05,
+          6.170300002850126e-05,
+          6.062100010240101e-05,
+          7.372100003522064e-05
+        ]
+      },
+      "dominated_by": [
+        "zlib-6"
+      ],
+      "encode": {
+        "max_seconds": 0.000899634999996124,
+        "median_seconds": 0.0006976409999879252,
+        "mib_per_second": 89.58762458210133,
+        "min_seconds": 0.0006750269999429293,
+        "samples_seconds": [
+          0.0006883070000185398,
+          0.000899634999996124,
+          0.0006976409999879252,
+          0.0007124729997940449,
+          0.0006750269999429293
+        ]
+      },
+      "encoded_bytes": 7410,
+      "encoded_fraction": 0.113067626953125,
+      "implementation": "Python wrapper around native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 211685,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-1",
+      "compression_ratio": 8.68371538359613,
+      "corpus": "structured_records",
+      "decode": {
+        "max_seconds": 4.604900004778756e-05,
+        "median_seconds": 3.828700005215069e-05,
+        "mib_per_second": 1632.4078646764908,
+        "min_seconds": 3.740700003618258e-05,
+        "samples_seconds": [
+          4.604900004778756e-05,
+          3.830800005744095e-05,
+          3.740700003618258e-05,
+          3.780700012612215e-05,
+          3.828700005215069e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 9.091700007957115e-05,
+        "median_seconds": 8.411600015278964e-05,
+        "mib_per_second": 743.0215403309003,
+        "min_seconds": 8.06010000360402e-05,
+        "samples_seconds": [
+          9.091700007957115e-05,
+          8.411600015278964e-05,
+          8.200400020541565e-05,
+          8.06010000360402e-05,
+          8.586000012655859e-05
+        ]
+      },
+      "encoded_bytes": 7547,
+      "encoded_fraction": 0.1151580810546875,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-3",
+      "compression_ratio": 7.525088988402802,
+      "corpus": "structured_records",
+      "decode": {
+        "max_seconds": 5.169800010662584e-05,
+        "median_seconds": 3.945899993595958e-05,
+        "mib_per_second": 1583.9225550935164,
+        "min_seconds": 3.931900005227362e-05,
+        "samples_seconds": [
+          5.169800010662584e-05,
+          3.945899993595958e-05,
+          3.93889999941166e-05,
+          3.931900005227362e-05,
+          3.996000009465206e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1"
+      ],
+      "encode": {
+        "max_seconds": 0.00013297999998940213,
+        "median_seconds": 0.00010197400001743517,
+        "mib_per_second": 612.9013276846447,
+        "min_seconds": 9.998100017583056e-05,
+        "samples_seconds": [
+          0.00013297999998940213,
+          0.00010197400001743517,
+          0.00010944499990728218,
+          9.999100007007655e-05,
+          9.998100017583056e-05
+        ]
+      },
+      "encoded_bytes": 8709,
+      "encoded_fraction": 0.1328887939453125,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc1-native",
+      "compression_ratio": 4.650581890434289,
+      "corpus": "structured_records",
+      "decode": {
+        "max_seconds": 5.465200001708581e-05,
+        "median_seconds": 5.368100005398446e-05,
+        "mib_per_second": 1164.2853139313106,
+        "min_seconds": 5.324099993231357e-05,
+        "samples_seconds": [
+          5.324099993231357e-05,
+          5.465200001708581e-05,
+          5.438199991658621e-05,
+          5.368100005398446e-05,
+          5.343999987417192e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0009434720000172092,
+        "median_seconds": 0.0008446230001482036,
+        "mib_per_second": 73.9975113027153,
+        "min_seconds": 0.0007985739998730423,
+        "samples_seconds": [
+          0.0008120939999116672,
+          0.0009434720000172092,
+          0.0009081079999759822,
+          0.0008446230001482036,
+          0.0007985739998730423
+        ]
+      },
+      "encoded_bytes": 14092,
+      "encoded_fraction": 0.21502685546875,
+      "implementation": "unchanged C++ PPC1 reference through ctypes; 64KiB window; -O3",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65913,
+      "python_traced_encode_peak_bytes": 14469,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-anchor",
+      "compression_ratio": 52.2199203187251,
+      "corpus": "repetition",
+      "decode": {
+        "max_seconds": 0.00014613999996981875,
+        "median_seconds": 0.00013084700003673788,
+        "mib_per_second": 477.6571108428309,
+        "min_seconds": 0.0001294649998726527,
+        "samples_seconds": [
+          0.0001294649998726527,
+          0.00013362100003178057,
+          0.0001299559999097255,
+          0.00013084700003673788,
+          0.00014613999996981875
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.040918671999861544,
+        "median_seconds": 0.03910693199986781,
+        "mib_per_second": 1.5981821330349122,
+        "min_seconds": 0.03860620800014658,
+        "samples_seconds": [
+          0.0387015710000469,
+          0.03910693199986781,
+          0.03860620800014658,
+          0.040918671999861544,
+          0.040839011999878494
+        ]
+      },
+      "encoded_bytes": 1255,
+      "encoded_fraction": 0.0191497802734375,
+      "implementation": "Python research prototype; default codec parameters",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139851,
+      "python_traced_encode_peak_bytes": 38666,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-forward",
+      "compression_ratio": 41.61015873015873,
+      "corpus": "repetition",
+      "decode": {
+        "max_seconds": 0.00022651099993709067,
+        "median_seconds": 0.0002026460001616215,
+        "mib_per_second": 308.41960833252455,
+        "min_seconds": 0.00019889000009243318,
+        "samples_seconds": [
+          0.0002009330000873888,
+          0.00019889000009243318,
+          0.0002026460001616215,
+          0.00022651099993709067,
+          0.00021588499998870248
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.01999306900006559,
+        "median_seconds": 0.01961459900007867,
+        "mib_per_second": 3.1864021283203052,
+        "min_seconds": 0.019520396999951117,
+        "samples_seconds": [
+          0.01999306900006559,
+          0.019520396999951117,
+          0.01961459900007867,
+          0.019753238000021156,
+          0.019566467000004195
+        ]
+      },
+      "encoded_bytes": 1575,
+      "encoded_fraction": 0.0240325927734375,
+      "implementation": "Python research prototype; same format, forward-only ablation",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139851,
+      "python_traced_encode_peak_bytes": 46868,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-1",
+      "compression_ratio": 111.07796610169491,
+      "corpus": "repetition",
+      "decode": {
+        "max_seconds": 3.8507999988723896e-05,
+        "median_seconds": 3.542300009939936e-05,
+        "mib_per_second": 1764.390362889104,
+        "min_seconds": 3.526299997247406e-05,
+        "samples_seconds": [
+          3.5554000078263925e-05,
+          3.526299997247406e-05,
+          3.8507999988723896e-05,
+          3.5282999988339725e-05,
+          3.542300009939936e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 5.1708000000871834e-05,
+        "median_seconds": 4.747200000565499e-05,
+        "mib_per_second": 1316.5655542752536,
+        "min_seconds": 4.615900002136186e-05,
+        "samples_seconds": [
+          5.1708000000871834e-05,
+          4.752199993163231e-05,
+          4.663100003199361e-05,
+          4.747200000565499e-05,
+          4.615900002136186e-05
+        ]
+      },
+      "encoded_bytes": 590,
+      "encoded_fraction": 0.009002685546875,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-6",
+      "compression_ratio": 184.60845070422536,
+      "corpus": "repetition",
+      "decode": {
+        "max_seconds": 3.549400003066694e-05,
+        "median_seconds": 3.531299989845138e-05,
+        "mib_per_second": 1769.8864491753611,
+        "min_seconds": 3.515299999889976e-05,
+        "samples_seconds": [
+          3.549400003066694e-05,
+          3.515299999889976e-05,
+          3.531299989845138e-05,
+          3.543299999364535e-05,
+          3.521299981912307e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.00015980100010892784,
+        "median_seconds": 0.00014374700003827456,
+        "mib_per_second": 434.79168249325926,
+        "min_seconds": 0.0001424550000592717,
+        "samples_seconds": [
+          0.00014348599984259636,
+          0.00014385700001184887,
+          0.00015980100010892784,
+          0.00014374700003827456,
+          0.0001424550000592717
+        ]
+      },
+      "encoded_bytes": 355,
+      "encoded_fraction": 0.0054168701171875,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "gzip-6",
+      "compression_ratio": 178.57220708446866,
+      "corpus": "repetition",
+      "decode": {
+        "max_seconds": 6.277400007093092e-05,
+        "median_seconds": 3.653499993561127e-05,
+        "mib_per_second": 1710.6883840194075,
+        "min_seconds": 3.6205000014888356e-05,
+        "samples_seconds": [
+          3.681499993035686e-05,
+          3.650499979812594e-05,
+          6.277400007093092e-05,
+          3.653499993561127e-05,
+          3.6205000014888356e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0001567959998283186,
+        "median_seconds": 0.0001426750000064203,
+        "mib_per_second": 438.0585245991767,
+        "min_seconds": 0.0001421640001808555,
+        "samples_seconds": [
+          0.0001421640001808555,
+          0.0001422949999323464,
+          0.0001426750000064203,
+          0.0001567959998283186,
+          0.0001432359999853361
+        ]
+      },
+      "encoded_bytes": 367,
+      "encoded_fraction": 0.0055999755859375,
+      "implementation": "Python wrapper around native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 204642,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-1",
+      "compression_ratio": 574.8771929824561,
+      "corpus": "repetition",
+      "decode": {
+        "max_seconds": 1.3841000054526376e-05,
+        "median_seconds": 1.3410000065050554e-05,
+        "mib_per_second": 4660.700946817213,
+        "min_seconds": 1.3380000154938898e-05,
+        "samples_seconds": [
+          1.3841000054526376e-05,
+          1.3410000065050554e-05,
+          1.371000007566181e-05,
+          1.3399999943430885e-05,
+          1.3380000154938898e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 1.758700000209501e-05,
+        "median_seconds": 1.4772999975321e-05,
+        "mib_per_second": 4230.691132769866,
+        "min_seconds": 1.4391999911822495e-05,
+        "samples_seconds": [
+          1.758700000209501e-05,
+          1.572400014993036e-05,
+          1.4772999975321e-05,
+          1.439200013919617e-05,
+          1.4391999911822495e-05
+        ]
+      },
+      "encoded_bytes": 114,
+      "encoded_fraction": 0.001739501953125,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-3",
+      "compression_ratio": 574.8771929824561,
+      "corpus": "repetition",
+      "decode": {
+        "max_seconds": 1.3541000043915119e-05,
+        "median_seconds": 1.3449999869408202e-05,
+        "mib_per_second": 4646.840193817042,
+        "min_seconds": 1.3319999879968236e-05,
+        "samples_seconds": [
+          1.3541000043915119e-05,
+          1.347000011264754e-05,
+          1.3449999869408202e-05,
+          1.3319999879968236e-05,
+          1.3360000139073236e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1"
+      ],
+      "encode": {
+        "max_seconds": 1.961999987543095e-05,
+        "median_seconds": 1.807800003916782e-05,
+        "mib_per_second": 3457.240837735779,
+        "min_seconds": 1.7906999801198253e-05,
+        "samples_seconds": [
+          1.961999987543095e-05,
+          1.866800016614434e-05,
+          1.807800003916782e-05,
+          1.7986999864660902e-05,
+          1.7906999801198253e-05
+        ]
+      },
+      "encoded_bytes": 114,
+      "encoded_fraction": 0.001739501953125,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc1-native",
+      "compression_ratio": 40.78158058494088,
+      "corpus": "repetition",
+      "decode": {
+        "max_seconds": 4.7691000190752675e-05,
+        "median_seconds": 4.69110000267392e-05,
+        "mib_per_second": 1332.3101184024022,
+        "min_seconds": 4.6590000010837684e-05,
+        "samples_seconds": [
+          4.699100009020185e-05,
+          4.659999990508368e-05,
+          4.7691000190752675e-05,
+          4.69110000267392e-05,
+          4.6590000010837684e-05
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0005991629998334247,
+        "median_seconds": 0.0004009439999208553,
+        "mib_per_second": 155.88211823181604,
+        "min_seconds": 0.00036727299993799534,
+        "samples_seconds": [
+          0.00038630199992439884,
+          0.00036727299993799534,
+          0.0005991629998334247,
+          0.0004306289999931323,
+          0.0004009439999208553
+        ]
+      },
+      "encoded_bytes": 1607,
+      "encoded_fraction": 0.0245208740234375,
+      "implementation": "unchanged C++ PPC1 reference through ctypes; 64KiB window; -O3",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65913,
+      "python_traced_encode_peak_bytes": 1984,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-anchor",
+      "compression_ratio": 0.9987960070105921,
+      "corpus": "random",
+      "decode": {
+        "max_seconds": 3.9058999846020015e-05,
+        "median_seconds": 3.863899996758846e-05,
+        "mib_per_second": 1617.5366870888702,
+        "min_seconds": 3.835800021079194e-05,
+        "samples_seconds": [
+          3.859900016323081e-05,
+          3.863899996758846e-05,
+          3.8929000083953724e-05,
+          3.9058999846020015e-05,
+          3.835800021079194e-05
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.052137860000129876,
+        "median_seconds": 0.05023974999994607,
+        "mib_per_second": 1.2440348528817737,
+        "min_seconds": 0.0472894740000811,
+        "samples_seconds": [
+          0.052137860000129876,
+          0.0472894740000811,
+          0.05031972000006135,
+          0.05023974999994607,
+          0.047930418999840185
+        ]
+      },
+      "encoded_bytes": 65615,
+      "encoded_fraction": 1.0012054443359375,
+      "implementation": "Python research prototype; default codec parameters",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 1666759,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-forward",
+      "compression_ratio": 0.9987960070105921,
+      "corpus": "random",
+      "decode": {
+        "max_seconds": 3.9809999861972756e-05,
+        "median_seconds": 3.879799987771548e-05,
+        "mib_per_second": 1610.907783828782,
+        "min_seconds": 3.8588000052186544e-05,
+        "samples_seconds": [
+          3.9809999861972756e-05,
+          3.8588000052186544e-05,
+          3.880899998875975e-05,
+          3.879799987771548e-05,
+          3.869900001518545e-05
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.046870621999914874,
+        "median_seconds": 0.04619202000003497,
+        "mib_per_second": 1.3530475610279151,
+        "min_seconds": 0.04486974699989332,
+        "samples_seconds": [
+          0.046870621999914874,
+          0.04619202000003497,
+          0.04486974699989332,
+          0.04636028400000214,
+          0.04561726299994007
+        ]
+      },
+      "encoded_bytes": 65615,
+      "encoded_fraction": 1.0012054443359375,
+      "implementation": "Python research prototype; same format, forward-only ablation",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 1666709,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-1",
+      "compression_ratio": 0.9996034288154724,
+      "corpus": "random",
+      "decode": {
+        "max_seconds": 2.3805999944670475e-05,
+        "median_seconds": 2.2062999960326124e-05,
+        "mib_per_second": 2832.796995530437,
+        "min_seconds": 2.161199995498464e-05,
+        "samples_seconds": [
+          2.3805999944670475e-05,
+          2.2062999960326124e-05,
+          2.2083999965616385e-05,
+          2.205300006608013e-05,
+          2.161199995498464e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0015557639999315143,
+        "median_seconds": 0.0013661589998719137,
+        "mib_per_second": 45.748701290157136,
+        "min_seconds": 0.0012346210000941937,
+        "samples_seconds": [
+          0.0013696640000944171,
+          0.0012346210000941937,
+          0.0015557639999315143,
+          0.0012615010000445182,
+          0.0013661589998719137
+        ]
+      },
+      "encoded_bytes": 65562,
+      "encoded_fraction": 1.000396728515625,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 366546,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-6",
+      "compression_ratio": 0.9996034288154724,
+      "corpus": "random",
+      "decode": {
+        "max_seconds": 7.796799991410808e-05,
+        "median_seconds": 2.2223999849302345e-05,
+        "mib_per_second": 2812.275037068181,
+        "min_seconds": 2.185299990742351e-05,
+        "samples_seconds": [
+          2.4977000066428445e-05,
+          2.20229999285948e-05,
+          2.185299990742351e-05,
+          7.796799991410808e-05,
+          2.2223999849302345e-05
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0016762560001097881,
+        "median_seconds": 0.0016633559998808778,
+        "mib_per_second": 37.57463826413346,
+        "min_seconds": 0.0012429230000634561,
+        "samples_seconds": [
+          0.0016633559998808778,
+          0.0016762560001097881,
+          0.001616075999891109,
+          0.0012429230000634561,
+          0.0016707570000562555
+        ]
+      },
+      "encoded_bytes": 65562,
+      "encoded_fraction": 1.000396728515625,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 366546,
+      "round_trip": true
+    },
+    {
+      "codec": "gzip-6",
+      "compression_ratio": 0.999420502028243,
+      "corpus": "random",
+      "decode": {
+        "max_seconds": 2.6188999981968664e-05,
+        "median_seconds": 2.5457999981881585e-05,
+        "mib_per_second": 2455.023962781096,
+        "min_seconds": 2.4776999907771824e-05,
+        "samples_seconds": [
+          2.6188999981968664e-05,
+          2.5457999981881585e-05,
+          2.5167999865516322e-05,
+          2.4776999907771824e-05,
+          2.592900000308873e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0016976480001176242,
+        "median_seconds": 0.0011746400000447466,
+        "mib_per_second": 53.20779132127216,
+        "min_seconds": 0.001092906999929255,
+        "samples_seconds": [
+          0.0016976480001176242,
+          0.0011497719999624678,
+          0.0011951099997986603,
+          0.001092906999929255,
+          0.0011746400000447466
+        ]
+      },
+      "encoded_bytes": 65574,
+      "encoded_fraction": 1.000579833984375,
+      "implementation": "Python wrapper around native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 269849,
+      "python_traced_encode_peak_bytes": 366546,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-1",
+      "compression_ratio": 0.9998474353888872,
+      "corpus": "random",
+      "decode": {
+        "max_seconds": 1.0315000054106349e-05,
+        "median_seconds": 9.674000011727912e-06,
+        "mib_per_second": 6460.616076517517,
+        "min_seconds": 9.614000191504601e-06,
+        "samples_seconds": [
+          9.614000191504601e-06,
+          9.783999985302216e-06,
+          1.0315000054106349e-05,
+          9.674000011727912e-06,
+          9.65499998528685e-06
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 2.20640001771244e-05,
+        "median_seconds": 1.7696999975669314e-05,
+        "mib_per_second": 3531.672039663672,
+        "min_seconds": 1.755699986460968e-05,
+        "samples_seconds": [
+          2.20640001771244e-05,
+          1.8037000018011895e-05,
+          1.755699986460968e-05,
+          1.768700008142332e-05,
+          1.7696999975669314e-05
+        ]
+      },
+      "encoded_bytes": 65546,
+      "encoded_fraction": 1.000152587890625,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-3",
+      "compression_ratio": 0.9998474353888872,
+      "corpus": "random",
+      "decode": {
+        "max_seconds": 9.914999964166782e-06,
+        "median_seconds": 9.65499998528685e-06,
+        "mib_per_second": 6473.329890755368,
+        "min_seconds": 9.505000207354897e-06,
+        "samples_seconds": [
+          9.65499998528685e-06,
+          9.633999979996588e-06,
+          9.914999964166782e-06,
+          9.804999990592478e-06,
+          9.505000207354897e-06
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 2.766200009318709e-05,
+        "median_seconds": 2.470800018272712e-05,
+        "mib_per_second": 2529.5450679044648,
+        "min_seconds": 2.3624999812454917e-05,
+        "samples_seconds": [
+          2.766200009318709e-05,
+          2.4726999981794506e-05,
+          2.470800018272712e-05,
+          2.4507000034645898e-05,
+          2.3624999812454917e-05
+        ]
+      },
+      "encoded_bytes": 65546,
+      "encoded_fraction": 1.000152587890625,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc1-native",
+      "compression_ratio": 0.9920678171359371,
+      "corpus": "random",
+      "decode": {
+        "max_seconds": 7.811999921614188e-06,
+        "median_seconds": 7.511999911002931e-06,
+        "mib_per_second": 8320.021397824483,
+        "min_seconds": 6.600000006073969e-06,
+        "samples_seconds": [
+          7.571999958599918e-06,
+          7.511999911002931e-06,
+          7.241000048452406e-06,
+          7.811999921614188e-06,
+          6.600000006073969e-06
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 0.004740223999988302,
+        "median_seconds": 0.004670258000032845,
+        "mib_per_second": 13.382558308247734,
+        "min_seconds": 0.004627803999937896,
+        "samples_seconds": [
+          0.004661083999963012,
+          0.004740223999988302,
+          0.004627803999937896,
+          0.004702597000004971,
+          0.004670258000032845
+        ]
+      },
+      "encoded_bytes": 66060,
+      "encoded_fraction": 1.00799560546875,
+      "implementation": "unchanged C++ PPC1 reference through ctypes; 64KiB window; -O3",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65913,
+      "python_traced_encode_peak_bytes": 66437,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-anchor",
+      "compression_ratio": 2.75569758640989,
+      "corpus": "adversarial_left_right",
+      "decode": {
+        "max_seconds": 0.005260958000008031,
+        "median_seconds": 0.005114818000038213,
+        "mib_per_second": 12.219398617806746,
+        "min_seconds": 0.00490634399989176,
+        "samples_seconds": [
+          0.005114818000038213,
+          0.005260958000008031,
+          0.00490634399989176,
+          0.0050453430001198285,
+          0.005128168000055666
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3",
+        "ppc1-native"
+      ],
+      "encode": {
+        "max_seconds": 0.04914362799991068,
+        "median_seconds": 0.042503971999849455,
+        "mib_per_second": 1.4704508086966877,
+        "min_seconds": 0.03939976499987097,
+        "samples_seconds": [
+          0.03939976499987097,
+          0.04914362799991068,
+          0.04278128000009929,
+          0.04237872299995615,
+          0.042503971999849455
+        ]
+      },
+      "encoded_bytes": 23782,
+      "encoded_fraction": 0.362884521484375,
+      "implementation": "Python research prototype; default codec parameters",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 381779,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-forward",
+      "compression_ratio": 2.667860777529005,
+      "corpus": "adversarial_left_right",
+      "decode": {
+        "max_seconds": 0.005476061999843296,
+        "median_seconds": 0.005344615000012709,
+        "mib_per_second": 11.694013507025554,
+        "min_seconds": 0.005080356000007669,
+        "samples_seconds": [
+          0.005476061999843296,
+          0.005164293000007092,
+          0.005080356000007669,
+          0.005344615000012709,
+          0.005400919000067006
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3",
+        "ppc1-native"
+      ],
+      "encode": {
+        "max_seconds": 0.040288994000093226,
+        "median_seconds": 0.0390997019999304,
+        "mib_per_second": 1.5984776559195066,
+        "min_seconds": 0.038134256999910576,
+        "samples_seconds": [
+          0.0390997019999304,
+          0.040288994000093226,
+          0.038664076000031855,
+          0.03940926800009947,
+          0.038134256999910576
+        ]
+      },
+      "encoded_bytes": 24565,
+      "encoded_fraction": 0.3748321533203125,
+      "implementation": "Python research prototype; same format, forward-only ablation",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 381806,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-1",
+      "compression_ratio": 8.051105651105651,
+      "corpus": "adversarial_left_right",
+      "decode": {
+        "max_seconds": 0.0001415130000168574,
+        "median_seconds": 9.12269999844284e-05,
+        "mib_per_second": 685.1041907622542,
+        "min_seconds": 6.981499996072671e-05,
+        "samples_seconds": [
+          0.00011874899996655586,
+          9.12269999844284e-05,
+          8.22739998511679e-05,
+          6.981499996072671e-05,
+          0.0001415130000168574
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.000217196999983571,
+        "median_seconds": 0.00020091300007152313,
+        "mib_per_second": 311.0799200537078,
+        "min_seconds": 0.0001728899999307032,
+        "samples_seconds": [
+          0.00021160900018912798,
+          0.00020091300007152313,
+          0.000217196999983571,
+          0.00019205000012334494,
+          0.0001728899999307032
+        ]
+      },
+      "encoded_bytes": 8140,
+      "encoded_fraction": 0.12420654296875,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-6",
+      "compression_ratio": 11.556339269970023,
+      "corpus": "adversarial_left_right",
+      "decode": {
+        "max_seconds": 8.098199987216503e-05,
+        "median_seconds": 7.76169999880949e-05,
+        "mib_per_second": 805.2359664710876,
+        "min_seconds": 6.547900011355523e-05,
+        "samples_seconds": [
+          8.098199987216503e-05,
+          7.87789999776578e-05,
+          7.715600008850743e-05,
+          7.76169999880949e-05,
+          6.547900011355523e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0018133730000045034,
+        "median_seconds": 0.0008357199999409204,
+        "mib_per_second": 74.78581343562236,
+        "min_seconds": 0.0006227490000583202,
+        "samples_seconds": [
+          0.0012373539998407068,
+          0.0018133730000045034,
+          0.0008357199999409204,
+          0.0006711109999741893,
+          0.0006227490000583202
+        ]
+      },
+      "encoded_bytes": 5671,
+      "encoded_fraction": 0.0865325927734375,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "gzip-6",
+      "compression_ratio": 11.531937357029738,
+      "corpus": "adversarial_left_right",
+      "decode": {
+        "max_seconds": 0.00011585500010369287,
+        "median_seconds": 7.236900000862079e-05,
+        "mib_per_second": 863.629454497849,
+        "min_seconds": 6.538799993904831e-05,
+        "samples_seconds": [
+          7.144799997149676e-05,
+          6.538799993904831e-05,
+          0.00011585500010369287,
+          7.523299996137212e-05,
+          7.236900000862079e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.000834157000099367,
+        "median_seconds": 0.0006835400001818925,
+        "mib_per_second": 91.43576086749644,
+        "min_seconds": 0.0006225080001058814,
+        "samples_seconds": [
+          0.0006225080001058814,
+          0.0006355880000228353,
+          0.0007174610000220127,
+          0.000834157000099367,
+          0.0006835400001818925
+        ]
+      },
+      "encoded_bytes": 5683,
+      "encoded_fraction": 0.0867156982421875,
+      "implementation": "Python wrapper around native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 209958,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-1",
+      "compression_ratio": 16.425062656641604,
+      "corpus": "adversarial_left_right",
+      "decode": {
+        "max_seconds": 0.00020108299986532074,
+        "median_seconds": 2.922399994531588e-05,
+        "mib_per_second": 2138.6531657866944,
+        "min_seconds": 2.864299995053443e-05,
+        "samples_seconds": [
+          2.922399994531588e-05,
+          0.00020108299986532074,
+          2.864299995053443e-05,
+          2.8804000066884328e-05,
+          9.611500013306795e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 8.50280000577186e-05,
+        "median_seconds": 5.3530000059254235e-05,
+        "mib_per_second": 1167.5695858549702,
+        "min_seconds": 5.0705999910860555e-05,
+        "samples_seconds": [
+          5.50529998690763e-05,
+          5.35009999111935e-05,
+          8.50280000577186e-05,
+          5.3530000059254235e-05,
+          5.0705999910860555e-05
+        ]
+      },
+      "encoded_bytes": 3990,
+      "encoded_fraction": 0.060882568359375,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-3",
+      "compression_ratio": 17.98956903650837,
+      "corpus": "adversarial_left_right",
+      "decode": {
+        "max_seconds": 2.8954000072189956e-05,
+        "median_seconds": 2.837299985003483e-05,
+        "mib_per_second": 2202.798446774858,
+        "min_seconds": 2.8282000130275264e-05,
+        "samples_seconds": [
+          2.8954000072189956e-05,
+          2.8282000130275264e-05,
+          2.837299985003483e-05,
+          2.8361999966364237e-05,
+          2.8442000029826886e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 6.767199988644279e-05,
+        "median_seconds": 6.0190999874976114e-05,
+        "mib_per_second": 1038.3612189500084,
+        "min_seconds": 5.8877999890682986e-05,
+        "samples_seconds": [
+          6.767199988644279e-05,
+          6.569900006070384e-05,
+          5.8877999890682986e-05,
+          5.980000014460529e-05,
+          6.0190999874976114e-05
+        ]
+      },
+      "encoded_bytes": 3643,
+      "encoded_fraction": 0.0555877685546875,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc1-native",
+      "compression_ratio": 6.348542090477574,
+      "corpus": "adversarial_left_right",
+      "decode": {
+        "max_seconds": 9.545400007482385e-05,
+        "median_seconds": 7.758700007798325e-05,
+        "mib_per_second": 805.5473202621677,
+        "min_seconds": 6.0050000001865556e-05,
+        "samples_seconds": [
+          6.0050000001865556e-05,
+          6.0050000001865556e-05,
+          9.545400007482385e-05,
+          8.481800000481599e-05,
+          7.758700007798325e-05
+        ]
+      },
+      "dominated_by": [
+        "gzip-6",
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0011253459999807092,
+        "median_seconds": 0.0008734269999877142,
+        "mib_per_second": 71.55721084976665,
+        "min_seconds": 0.0007366299998921022,
+        "samples_seconds": [
+          0.0008122740000544582,
+          0.0009289399999943271,
+          0.0011253459999807092,
+          0.0008734269999877142,
+          0.0007366299998921022
+        ]
+      },
+      "encoded_bytes": 10323,
+      "encoded_fraction": 0.1575164794921875,
+      "implementation": "unchanged C++ PPC1 reference through ctypes; 64KiB window; -O3",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65913,
+      "python_traced_encode_peak_bytes": 10700,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-anchor",
+      "compression_ratio": 2.566717581169467,
+      "corpus": "mixed",
+      "decode": {
+        "max_seconds": 0.001918840999906024,
+        "median_seconds": 0.0017063110001345194,
+        "mib_per_second": 36.62872711661164,
+        "min_seconds": 0.0016655500000979373,
+        "samples_seconds": [
+          0.0016805419998036086,
+          0.001918840999906024,
+          0.0017063110001345194,
+          0.0017928219999703288,
+          0.0016655500000979373
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3",
+        "ppc1-native"
+      ],
+      "encode": {
+        "max_seconds": 0.03661191800006236,
+        "median_seconds": 0.03481251199991675,
+        "mib_per_second": 1.7953315175919928,
+        "min_seconds": 0.032546636999995826,
+        "samples_seconds": [
+          0.03481251199991675,
+          0.032546636999995826,
+          0.03661191800006236,
+          0.033714175999875806,
+          0.035607760000175404
+        ]
+      },
+      "encoded_bytes": 25533,
+      "encoded_fraction": 0.3896026611328125,
+      "implementation": "Python research prototype; default codec parameters",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 721492,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc-forward",
+      "compression_ratio": 2.5869814076501005,
+      "corpus": "mixed",
+      "decode": {
+        "max_seconds": 0.0018817360000866756,
+        "median_seconds": 0.0017490259999703994,
+        "mib_per_second": 35.73417433534879,
+        "min_seconds": 0.001639541000031386,
+        "samples_seconds": [
+          0.001701153000112754,
+          0.0017490259999703994,
+          0.0017767979998097871,
+          0.0018817360000866756,
+          0.001639541000031386
+        ]
+      },
+      "dominated_by": [
+        "zlib-1",
+        "zlib-6",
+        "gzip-6",
+        "zstd-1",
+        "zstd-3",
+        "ppc1-native"
+      ],
+      "encode": {
+        "max_seconds": 0.034674673999916195,
+        "median_seconds": 0.03198167499999727,
+        "mib_per_second": 1.9542441101038435,
+        "min_seconds": 0.030659262999961356,
+        "samples_seconds": [
+          0.03260807900005602,
+          0.030659262999961356,
+          0.034674673999916195,
+          0.03198167499999727,
+          0.03159948899997289
+        ]
+      },
+      "encoded_bytes": 25333,
+      "encoded_fraction": 0.3865509033203125,
+      "implementation": "Python research prototype; same format, forward-only ablation",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 139883,
+      "python_traced_encode_peak_bytes": 714983,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-1",
+      "compression_ratio": 3.006100637585432,
+      "corpus": "mixed",
+      "decode": {
+        "max_seconds": 0.00010968499987029645,
+        "median_seconds": 9.010500002659683e-05,
+        "mib_per_second": 693.6352031690972,
+        "min_seconds": 8.898400005818985e-05,
+        "samples_seconds": [
+          9.8749000017051e-05,
+          0.00010968499987029645,
+          8.999599981507345e-05,
+          9.010500002659683e-05,
+          8.898400005818985e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0004847910001899436,
+        "median_seconds": 0.0003572690000055445,
+        "mib_per_second": 174.93821182086901,
+        "min_seconds": 0.0003331430000343971,
+        "samples_seconds": [
+          0.0004847910001899436,
+          0.00035962199990535737,
+          0.0003572690000055445,
+          0.00035664799997903174,
+          0.0003331430000343971
+        ]
+      },
+      "encoded_bytes": 21801,
+      "encoded_fraction": 0.3326568603515625,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zlib-6",
+      "compression_ratio": 3.1253755543898136,
+      "corpus": "mixed",
+      "decode": {
+        "max_seconds": 0.0001510879999386816,
+        "median_seconds": 9.67060000220954e-05,
+        "mib_per_second": 646.2887513258743,
+        "min_seconds": 9.121700009018241e-05,
+        "samples_seconds": [
+          0.0001510879999386816,
+          9.67060000220954e-05,
+          9.803799980545591e-05,
+          9.136799985753896e-05,
+          9.121700009018241e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0006464939999659691,
+        "median_seconds": 0.000592643999880238,
+        "mib_per_second": 105.45960140089169,
+        "min_seconds": 0.0005665740000040387,
+        "samples_seconds": [
+          0.000592643999880238,
+          0.0006199540000579873,
+          0.0006464939999659691,
+          0.0005707000000256812,
+          0.0005665740000040387
+        ]
+      },
+      "encoded_bytes": 20969,
+      "encoded_fraction": 0.3199615478515625,
+      "implementation": "native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 147619,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "gzip-6",
+      "compression_ratio": 3.1235880081978933,
+      "corpus": "mixed",
+      "decode": {
+        "max_seconds": 9.293999983128742e-05,
+        "median_seconds": 9.095700011130248e-05,
+        "mib_per_second": 687.1378774972773,
+        "min_seconds": 9.088699994208582e-05,
+        "samples_seconds": [
+          9.293999983128742e-05,
+          9.203900003740273e-05,
+          9.095700011130248e-05,
+          9.090699995795148e-05,
+          9.088699994208582e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.0005754769999839482,
+        "median_seconds": 0.0005642209998768521,
+        "mib_per_second": 110.77219744327375,
+        "min_seconds": 0.000561827000183257,
+        "samples_seconds": [
+          0.0005642209998768521,
+          0.000561827000183257,
+          0.000567535000072894,
+          0.0005754769999839482,
+          0.0005627979999189847
+        ]
+      },
+      "encoded_bytes": 20981,
+      "encoded_fraction": 0.3201446533203125,
+      "implementation": "Python wrapper around native zlib",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 225256,
+      "python_traced_encode_peak_bytes": 300921,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-1",
+      "compression_ratio": 3.170278637770898,
+      "corpus": "mixed",
+      "decode": {
+        "max_seconds": 1.899900007629185e-05,
+        "median_seconds": 1.8907999901784933e-05,
+        "mib_per_second": 3305.4791794292287,
+        "min_seconds": 1.8858999965232215e-05,
+        "samples_seconds": [
+          1.899900007629185e-05,
+          1.8948000160889933e-05,
+          1.8907999901784933e-05,
+          1.8858999965232215e-05,
+          1.889800000753894e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 6.635999989157426e-05,
+        "median_seconds": 6.369600009747955e-05,
+        "mib_per_second": 981.2233092242965,
+        "min_seconds": 6.155200003377104e-05,
+        "samples_seconds": [
+          6.635999989157426e-05,
+          6.534800013469066e-05,
+          6.156299991744163e-05,
+          6.369600009747955e-05,
+          6.155200003377104e-05
+        ]
+      },
+      "encoded_bytes": 20672,
+      "encoded_fraction": 0.3154296875,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "zstd-3",
+      "compression_ratio": 3.193450930708508,
+      "corpus": "mixed",
+      "decode": {
+        "max_seconds": 1.9860000065818895e-05,
+        "median_seconds": 1.9399000166231417e-05,
+        "mib_per_second": 3221.8155298949964,
+        "min_seconds": 1.9349000012880424e-05,
+        "samples_seconds": [
+          1.9349000012880424e-05,
+          1.9399000166231417e-05,
+          1.9539000049917377e-05,
+          1.9369000028746086e-05,
+          1.9860000065818895e-05
+        ]
+      },
+      "dominated_by": [],
+      "encode": {
+        "max_seconds": 0.00014070199995330768,
+        "median_seconds": 7.934900008876866e-05,
+        "mib_per_second": 787.6595789497097,
+        "min_seconds": 7.709600004091044e-05,
+        "samples_seconds": [
+          8.04910000624659e-05,
+          7.934900008876866e-05,
+          7.709600004091044e-05,
+          7.837799989829364e-05,
+          0.00014070199995330768
+        ]
+      },
+      "encoded_bytes": 20522,
+      "encoded_fraction": 0.313140869140625,
+      "implementation": "native libzstd through zstandard Python binding",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65617,
+      "python_traced_encode_peak_bytes": 65905,
+      "round_trip": true
+    },
+    {
+      "codec": "ppc1-native",
+      "compression_ratio": 2.9047070295186597,
+      "corpus": "mixed",
+      "decode": {
+        "max_seconds": 4.481800010580628e-05,
+        "median_seconds": 4.364599999462371e-05,
+        "mib_per_second": 1431.9754389336645,
+        "min_seconds": 3.907900008925935e-05,
+        "samples_seconds": [
+          3.907900008925935e-05,
+          4.481800010580628e-05,
+          4.364599999462371e-05,
+          4.3935999883615295e-05,
+          4.349499999989348e-05
+        ]
+      },
+      "dominated_by": [
+        "zstd-1",
+        "zstd-3"
+      ],
+      "encode": {
+        "max_seconds": 0.002934621999884257,
+        "median_seconds": 0.0017908190000071045,
+        "mib_per_second": 34.900232798374404,
+        "min_seconds": 0.001573911999912525,
+        "samples_seconds": [
+          0.001573911999912525,
+          0.002934621999884257,
+          0.0017908190000071045,
+          0.00226818800001638,
+          0.0017776990000584192
+        ]
+      },
+      "encoded_bytes": 22562,
+      "encoded_fraction": 0.344268798828125,
+      "implementation": "unchanged C++ PPC1 reference through ctypes; 64KiB window; -O3",
+      "input_bytes": 65536,
+      "python_traced_decode_peak_bytes": 65913,
+      "python_traced_encode_peak_bytes": 22939,
+      "round_trip": true
+    }
+  ],
+  "schema_version": 1,
+  "skipped": [],
+  "source_sha256": {
+    "benchmark.py": "e2be6559c4285c9f798b20ece819b78d8d5069f5b2ec6920923b005f9a6eb0db",
+    "codec.py": "ca4aeedd3d376dc2e3cdc65880934afe8a1f3fee459475885a198aba6403f22c"
+  }
+}

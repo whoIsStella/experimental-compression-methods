@@ -1,134 +1,130 @@
-name: ppc-ci
+name: compression-ci
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      run_benches:
-        description: "Run benchmark job (Linux only)"
-        type: boolean
-        default: false
 
 jobs:
   build-test:
-    name: Build & Test (${{ matrix.os }} • ${{ matrix.lang }})
-    runs-on: ${{ matrix.os }}
+    name: Build and test (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        lang: [cpp, rust]
+    runs-on: ${{ matrix.os }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      # ---------- C++ toolchain & cache ----------
-      - name: Install C++ deps (Linux)
-        if: runner.os == 'Linux' && matrix.lang == 'cpp'
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build C++
+        working-directory: ppc
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+
+      - name: Test C++
+        working-directory: ppc
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Test Rust
+        working-directory: ppc/rust
+        run: cargo test --workspace --release
+
+      - name: Build Rust CLI
+        working-directory: ppc/rust
+        run: cargo build --release -p ppc-cli
+
+  parity-benchmark:
+    name: Cross-language parity and benchmark smoke test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install baseline compressor
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build ccache
-      - name: Enable ccache
-        if: matrix.lang == 'cpp'
-        run: |
-          echo "CC='ccache gcc'"  >> $GITHUB_ENV
-          echo "CXX='ccache g++'" >> $GITHUB_ENV
-      - name: ccache cache
-        if: matrix.lang == 'cpp'
-        uses: actions/cache@v4
-        with:
-          path: ~/.ccache
-          key: ccache-${{ runner.os }}-${{ hashFiles('**/*.cc','**/*.cpp','**/CMakeLists.txt') }}
-          restore-keys: |
-            ccache-${{ runner.os }}-
+          sudo apt-get install -y zstd
 
-      # ---------- Rust toolchain & cache ----------
-      - name: Rust toolchain
-        if: matrix.lang == 'rust'
-        uses: dtolnay/rust-toolchain@stable
-      - name: Cargo cache
-        if: matrix.lang == 'rust'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            rust/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('rust/**/Cargo.lock') }}
-          restore-keys: |
-            cargo-${{ runner.os }}-
-
-      # ---------- Build & test: C++ ----------
-      - name: Build (C++)
-        if: matrix.lang == 'cpp'
+      - name: Build C++
+        working-directory: ppc
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -GNinja
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j
-      - name: Test (C++)
-        if: matrix.lang == 'cpp'
-        run: |
-          ctest --test-dir build --output-on-failure || true
+          ctest --test-dir build --output-on-failure
 
-      # ---------- Build & test: Rust ----------
-      - name: Build (Rust)
-        if: matrix.lang == 'rust'
-        working-directory: rust
-        run: cargo build --release
-      - name: Test (Rust)
-        if: matrix.lang == 'rust'
-        working-directory: rust
-        run: cargo test --release
-
-      # ---------- Build docs (optional but handy) ----------
-      - name: Build docs (MkDocs)
-        if: runner.os == 'Linux' && matrix.lang == 'cpp'
+      - name: Build Rust
+        working-directory: ppc/rust
         run: |
-          python3 -m pip install --upgrade pip
-          pip install mkdocs mkdocs-material
-          mkdocs build -d site
-      - name: Upload docs artifact
-        if: runner.os == 'Linux' && matrix.lang == 'cpp'
-        uses: actions/upload-artifact@v4
+          cargo test --workspace --release
+          cargo build --release -p ppc-cli
+
+      - name: Generate deterministic corpus
+        working-directory: ppc
+        run: python3 bench/generate_fixture_corpus.py bench/corpus --size-kib 64
+
+      - name: Verify byte-identical encoders and cross-decoders
+        working-directory: ppc
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ppc-parity
+          for input in bench/corpus/*; do
+            name="$(basename "$input")"
+            ./build/ppc c "$input" "/tmp/ppc-parity/$name.cpp.ppc"
+            ./rust/target/release/ppc-rs c "$input" "/tmp/ppc-parity/$name.rust.ppc"
+
+            cmp "/tmp/ppc-parity/$name.cpp.ppc" "/tmp/ppc-parity/$name.rust.ppc"
+
+            ./build/ppc d "/tmp/ppc-parity/$name.rust.ppc" "/tmp/ppc-parity/$name.cpp.dec"
+            ./rust/target/release/ppc-rs d "/tmp/ppc-parity/$name.cpp.ppc" "/tmp/ppc-parity/$name.rust.dec"
+
+            cmp "$input" "/tmp/ppc-parity/$name.cpp.dec"
+            cmp "$input" "/tmp/ppc-parity/$name.rust.dec"
+          done
+
+      - name: Benchmark smoke test
+        working-directory: ppc
+        run: |
+          python3 bench/run.py             --corpus bench/corpus             --ppc ./build/ppc             --outdir out_bench             --baselines gzip,zstd             --warmups 0             --trials 2
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: docs-site
-          path: site
+          name: benchmark-smoke
+          path: ppc/out_bench
 
-  benches:
-    name: Benchmarks (Linux only)
-    if: inputs.run_benches == true
+
+  anchor-compression-reference:
+    name: Exact anchor-compression reference model
     runs-on: ubuntu-latest
-    needs: build-test
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Build ppc (C++)
-        run: |
-          sudo apt-get update && sudo apt-get install -y cmake ninja-build
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -GNinja
-          cmake --build build -j
-
-      - name: Prep Python env
-        run: |
-          python3 -m pip install --upgrade pip
-          pip install -r bench/requirements.txt
-
-      - name: Run benches (warm cache)
-        run: |
-          mkdir -p out_bench
-          python3 bench/run.py --corpus corpora/mix --outdir out_bench --ppc ./build/ppc
-
-      - name: Run benches (streaming + TTFB)
-        run: |
-          python3 bench/run.py --corpus corpora/mix --outdir out_stream --ppc ./build/ppc --stream --chunk-kib 64
-
-      - name: Upload bench artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: bench-artifacts
-          path: |
-            out_bench/**
-            out_stream/**
+          python-version: '3.11'
+
+      - name: Reference-model tests
+        working-directory: ppc
+        run: PYTHONPATH=research python3 -m unittest discover -s research/tests -v
+
+      - name: Exhaustive binary smoke sweep
+        working-directory: ppc
+        run: |
+          PYTHONPATH=research python3 -m anchor_compression.exhaustive \
+            --max-length 7 \
+            --anchor-length 2 \
+            --min-match 2 \
+            --output /tmp/anchor-compression-exhaustive.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anchor-compression-exact-smoke
+          path: /tmp/anchor-compression-exhaustive.json

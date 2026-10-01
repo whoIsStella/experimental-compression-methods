@@ -1,25 +1,19 @@
-CORPUS ?= corpora/mix
-OUT    ?= out_bench
-PPC    ?= ./ppc
+PYTHON ?= python3
+CORPUS ?= bench/corpus
+OUT ?= out_bench
+PPC ?= ./build/ppc
+WARMUPS ?= 1
+TRIALS ?= 5
+BASELINES ?= gzip,zstd
+
+.PHONY: bench bench-warm corpus
 
 bench:
-\tpython3 bench/run.py --corpus $(CORPUS) --outdir $(OUT) --ppc $(PPC) --use-perf
+	$(PYTHON) bench/run.py --corpus "$(CORPUS)" --outdir "$(OUT)" --ppc "$(PPC)" --baselines "$(BASELINES)" --warmups $(WARMUPS) --trials $(TRIALS)
 
-bench-warm:
-\tpython3 bench/run.py --corpus $(CORPUS) --outdir $(OUT) --ppc $(PPC) --use-perf --warmups 2 --trials 7
-	
-STREAM_CHUNK ?= 64
-ENERGY ?= 0
+bench-warm: WARMUPS = 2
+bench-warm: TRIALS = 7
+bench-warm: bench
 
-bench-stream:
-\tpython3 bench/run.py --corpus $(CORPUS) --outdir $(OUT) --ppc $(PPC) --stream --chunk-kib $(STREAM_CHUNK) $(if $(findstring 1,$(ENERGY)),--use-perf --energy,)
-
-bench-energy:
-\tpython3 bench/run.py --corpus $(CORPUS) --outdir $(OUT) --ppc $(PPC) --use-perf --energy
-
-
-plots:
-\t@echo "Plots live in $(OUT)/plots and embedded in $(OUT)/weissman_dashboard.md"
-
-clean:
-\trm -rf $(OUT)
+corpus:
+	$(PYTHON) bench/generate_fixture_corpus.py "$(CORPUS)"
