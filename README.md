@@ -1,6 +1,6 @@
 # Compression Research
 
-Experimental lossless-compression work with matched C++ and Rust implementations, an explicit byte format, cross-language parity checks, and a correctness-gated benchmark harness.
+Experimental lossless-compression work with C++ and Rust implementations intended to match, an explicit byte format, a cross-language parity check harness, and a correctness-gated benchmark harness.
 
 The current codec is a **baseline**, not a novelty claim. It exists so future parser, entropy-coding, SIMD, streaming, and parallelization experiments have a trustworthy reference implementation to beat.
 
@@ -50,10 +50,10 @@ PPC1 is a deterministic LZ-style byte format.
 - 16-bit backward distances;
 - exact original-size field in the header;
 - malformed/truncated stream rejection;
-- byte-identical C++ and Rust encoders;
+- intended byte-identical C++ and Rust encoders (parity not yet verified);
 - C ABI in both implementations.
 
-The C++ and Rust CLIs are expected to produce **the same compressed bytes** for the same input. CI cross-decodes each implementation's output with the other implementation.
+The C++ and Rust CLIs are intended to produce **the same compressed bytes** for the same input. The CI harness is configured to cross-decode each implementation's output with the other implementation. Rust compilation and cross-language parity remain unverified; the recorded CI runs were blocked before executing their steps.
 
 ## Why start with a simple codec?
 
