@@ -7,6 +7,10 @@ programmers who want to read the studies, inspect their data, or reproduce the
 experiments. It includes exact Python models, experimental byte codecs, and a
 C++/Rust lossless baseline.
 
+Use this repository's default branch for the maintained codecs and published
+experiments. Historical research branches contain separate experiments and
+older build instructions. For new work, start with the [tool guide](ppc/research/README.md).
+
 ## Studies, proofs, and papers
 
 - [Anchor placement and independent frontiers](ppc/docs/anchor-phrase-study.md):
@@ -73,10 +77,23 @@ ppc/build/ppc d output.ppc restored.bin
 cmp input.bin restored.bin
 ```
 
-Both CLIs accept `-` for stdin/stdout but buffer whole inputs; this is not
-bounded-memory streaming. PPC1 is a deterministic experimental format, not a
-production archive format. It has no checksum or configurable decode-allocation
-limit. Use trusted files and retain originals. See the [format](ppc/docs/format.md).
+Both CLIs accept `-` for standard input or output. They buffer the complete
+input and output. The match index retains only the latest positions within
+the 65,535-byte window. Decoding validates the stream before reserving output
+and allows up to **256 MiB** by default. Set the limit explicitly in bytes
+when a trusted file requires more space.
+
+```sh
+ppc/build/ppc d --max-output-bytes 536870912 output.ppc restored.bin
+```
+
+Use distinct input and output files. A successful write replaces a named
+regular file by renaming a completed temporary file in the same directory.
+On Unix the new file is private to the owner. Earlier permissions and other
+inode metadata are not preserved. Output symlinks and device paths are
+rejected. Pipelines use standard output and cannot roll back partial writes.
+Check the exit code and retain originals. [PPC1](ppc/docs/format.md) has no
+checksum, so a valid stream can still contain altered bytes.
 
 ## Troubleshooting
 

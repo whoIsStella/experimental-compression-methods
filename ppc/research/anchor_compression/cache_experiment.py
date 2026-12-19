@@ -22,14 +22,17 @@ METRICS = ('gain_vs_rolling', 'gain_vs_all_directional', 'adaptive_gain_vs_fixed
 def inspect_plan(data, plan):
     encoded = encode_plan(data, plan)
     decoded, stats = decode_frame(encoded)
-    assert decoded == data
+    if decoded != data:
+        raise ValueError("serialized plan did not reproduce the input")
     payload = token_payload_cost(plan)
-    assert len(encoded) == frame_size(len(data), payload)
+    if len(encoded) != frame_size(len(data), payload):
+        raise ValueError("frame size differs from the cost model")
     raw = encode_raw(data)
     raw_selected = len(raw) <= len(encoded)
     if plan.mode != 'unrestricted':
         budget = plan.parameter if plan.mode in ('forward', 'reverse') else plan.anchor_length+2*plan.parameter
-        assert stats.peak_reference_bytes <= budget
+        if stats.peak_reference_bytes > budget:
+            raise ValueError("replay exceeded the reference budget")
     else:
         budget = None
     return dict(anchor_start=plan.anchor_start, forced_payload_bytes=payload,
@@ -64,8 +67,10 @@ def measure(data, *, window=2, anchor_length=4, label=None):
     modes = {key:inspect_plan(data, plan) for key,plan in selected.items()}
     effective = {key:r['effective_frame_bytes'] for key,r in modes.items()}
     forced = {key:r['forced_frame_bytes'] for key,r in modes.items()}
-    assert all(x <= y and x <= z and u <= x for x,y,z,u in zip(
-        profiles['anchor'],profiles['LR'],profiles['RL'],profiles['unrestricted']))
+    if not all(u <= x <= min(y, z) for x, y, z, u in zip(
+        profiles['anchor'], profiles['LR'], profiles['RL'], profiles['unrestricted'], strict=True
+    )):
+        raise ValueError("schedule profiles violate the optimal cost ordering")
     metrics = dict(
         gain_vs_rolling=min(effective['forward'],effective['reverse'])-effective['anchor'],
         gain_vs_all_directional=min(effective[x] for x in ('forward','reverse','pinned-forward','pinned-reverse'))-effective['anchor'],
@@ -97,7 +102,8 @@ def fixtures():
     for n in (16,32):
         result.append((f'distinct-{n}',bytes(range(n))))
         result.append((f'hash-{n}',hashlib.sha256(b'resident-cache-byte-v1:'+str(n).encode()).digest()[:n]))
-    assert len(result)==17
+    if len(result) != 17:
+        raise ValueError("incomplete family grid")
     return result
 
 

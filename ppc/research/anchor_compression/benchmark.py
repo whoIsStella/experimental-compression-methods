@@ -174,7 +174,7 @@ def build_corpora(size: int, seed: int) -> dict[str, bytes]:
     }
 
 
-def available_codecs() -> tuple[list[Codec], list[str], dict[str, str]]:
+def available_codecs(*, schedule_controls=False) -> tuple[list[Codec], list[str], dict[str, str]]:
     codecs = [
         Codec(
             "ppc-anchor",
@@ -197,6 +197,14 @@ def available_codecs() -> tuple[list[Codec], list[str], dict[str, str]]:
             "Python wrapper around native zlib",
         ),
     ]
+    if schedule_controls:
+        for strategy in ("reverse", "left-first", "right-first"):
+            codecs.append(Codec(
+                f"ppc-{strategy}",
+                lambda data, side=strategy: anchor_codec.compress(data, strategy=side),
+                anchor_codec.decompress,
+                f"ABC1 {strategy} with the same matcher, seed length and framing",
+            ))
     skipped = []
     versions = {"zlib": zlib.ZLIB_RUNTIME_VERSION}
     try:
@@ -291,11 +299,11 @@ def _dominates(a: dict, b: dict) -> bool:
 
 def run(
     *, size: int = 65536, seed: int = 20260926, warmups: int = 1, trials: int = 5,
-    ppc1_source_root: Path | None = None,
+    ppc1_source_root: Path | None = None, schedule_controls: bool = False,
 ) -> dict:
     if warmups < 0 or trials < 1:
         raise ValueError("warmups must be nonnegative and trials must be positive")
-    codecs, skipped, versions = available_codecs()
+    codecs, skipped, versions = available_codecs(schedule_controls=schedule_controls)
     # Keep the shared library and its scratch directory alive until measurement
     # completes. The reference source itself is never written by this harness.
     with tempfile.TemporaryDirectory(prefix="ppc1-benchmark-") as directory:
@@ -341,7 +349,12 @@ def _run_codecs(
             "versions": versions,
             "ppc1": ppc1_metadata,
         },
-        "configuration": {"size": size, "seed": seed, "warmups": warmups, "trials": trials},
+        "configuration": {"size": size, "seed": seed, "warmups": warmups, "trials": trials,
+                          "schedule_controls": any(c.name == "ppc-reverse" for c in codecs)},
+        "encoded_bytes_by_codec": {
+            codec.name: sum(row["encoded_bytes"] for row in rows if row["codec"] == codec.name)
+            for codec in codecs
+        },
         "source_sha256": {
             "codec.py": hashlib.sha256(Path(anchor_codec.__file__).read_bytes()).hexdigest(),
             "benchmark.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -381,7 +394,11 @@ def markdown_report(report: dict) -> str:
             f"{row['python_traced_encode_peak_bytes'] / 1024:.1f} / "
             f"{row['python_traced_decode_peak_bytes'] / 1024:.1f} |"
         )
-    lines.extend(["", "Python peaks omit unregistered native allocations; they are not total-memory comparisons.", ""])
+    lines.extend(["", "## Total size across all inputs", "",
+                  "| Codec | Encoded bytes |", "| --- | ---: |"])
+    for codec, count in sorted(report["encoded_bytes_by_codec"].items(), key=lambda item: item[1]):
+        lines.append(f"| {codec} | {count:,} |")
+    lines.extend(["", "Python peaks omit unregistered native allocations.", ""])
     for note in report["methodology"]:
         lines.append(f"- {note}")
     if report["skipped"]:
@@ -397,14 +414,21 @@ def main() -> None:
     parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ppc1-source-root", type=Path)
+    parser.add_argument("--schedule-controls", action="store_true",
+                        help="include suffix and both fixed-order midpoint ABC1 encoders")
     args = parser.parse_args()
+    markdown = args.output.with_suffix(".md")
+    if args.output == markdown or args.output.exists() or markdown.exists():
+        parser.error("choose a new JSON output path with an unused Markdown companion")
     report = run(
         size=args.size, seed=args.seed, warmups=args.warmups, trials=args.trials,
-        ppc1_source_root=args.ppc1_source_root,
+        ppc1_source_root=args.ppc1_source_root, schedule_controls=args.schedule_controls,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    args.output.with_suffix(".md").write_text(markdown_report(report), encoding="utf-8")
+    with args.output.open("x", encoding="utf-8") as output:
+        output.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    with markdown.open("x", encoding="utf-8") as output:
+        output.write(markdown_report(report))
 
 
 if __name__ == "__main__":

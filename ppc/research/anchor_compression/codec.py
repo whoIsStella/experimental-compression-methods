@@ -3,7 +3,8 @@
 This greedy byte codec is separate from the exact unit-phrase oracle. A fixed
 midpoint seed supplies an initial dictionary; either frontier may expand using
 already decoded bytes. A prefix seed provides a same-format forward control.
-No entropy coder or optimal byte-cost parser is supplied.
+The reverse control starts at the suffix. Fixed schedules exhaust one side
+of the midpoint before the other. All controls use the same token prices.
 
 Wire format: ABC1, uvarint(total decoded size), then independent blocks:
 uvarint(decoded size), uvarint(payload size), little-endian CRC32, payload.
@@ -21,6 +22,7 @@ from zlib import crc32
 
 MAGIC = b"ABC1"
 MAX_BLOCK_SIZE = 65536
+STRATEGIES = ("anchor", "forward", "reverse", "left-first", "right-first")
 
 
 def _put_varint(value: int) -> bytes:
@@ -56,7 +58,12 @@ def _varint_size(value: int) -> int:
 def _encode_block(data, anchor_length, max_candidates, max_match, strategy):
     n = len(data)
     anchor_length = min(anchor_length, n)
-    left = 0 if strategy == "forward" else (n - anchor_length) // 2
+    if strategy == "forward":
+        left = 0
+    elif strategy == "reverse":
+        left = n - anchor_length
+    else:
+        left = (n - anchor_length) // 2
     right = left + anchor_length
     payload = bytearray(b"\x01")
     payload.extend(_put_varint(left))
@@ -112,14 +119,19 @@ def _encode_block(data, anchor_length, max_candidates, max_match, strategy):
             payload.extend(data[pending_start:pending_start + pending_length])
 
     while left or right < n:
-        left_match = find_match(0)
-        right_match = find_match(1)
-        if left_match is not None and (right_match is None or left_match > right_match):
-            side, match = 0, left_match
-        elif right_match is not None:
-            side, match = 1, right_match
+        if strategy in ("left-first", "right-first"):
+            # A fixed order applies to literals as well as matches.
+            side = int(left == 0) if strategy == "left-first" else int(right < n)
+            match = find_match(side)
         else:
-            side, match = (1 if right < n else 0), None
+            left_match = find_match(0)
+            right_match = find_match(1)
+            if left_match is not None and (right_match is None or left_match > right_match):
+                side, match = 0, left_match
+            elif right_match is not None:
+                side, match = 1, right_match
+            else:
+                side, match = (1 if right < n else 0), None
 
         if match is not None:
             flush_literals()
@@ -161,9 +173,9 @@ def compress(
 ) -> bytes:
     """Encode independent blocks with bounded matcher state and raw fallback.
 
-    ``strategy='forward'`` uses a prefix seed with the same matcher and format;
-    ``strategy='anchor'`` uses a midpoint seed. This is a research comparison,
-    not a promise that either is competitive with a production compressor.
+    Forward and reverse start at opposite ends. Anchor chooses a side
+    greedily at each step. Left-first and right-first keep the same midpoint
+    seed and finish one side before starting the other.
     The caller owns the input/output buffers; matcher memory is block-bounded.
     """
     if not isinstance(data, bytes):
@@ -176,8 +188,8 @@ def compress(
         raise ValueError("max_candidates must be between 1 and 64")
     if not 4 <= max_match <= MAX_BLOCK_SIZE:
         raise ValueError("max_match must be between 4 and 65536")
-    if strategy not in ("anchor", "forward"):
-        raise ValueError("strategy must be 'anchor' or 'forward'")
+    if strategy not in STRATEGIES:
+        raise ValueError(f"strategy must be one of {STRATEGIES}")
     result = bytearray(MAGIC)
     result.extend(_put_varint(len(data)))
     for offset in range(0, len(data), block_size):

@@ -7,7 +7,7 @@ Python 3.11+. The reference algorithms use the standard library; the optional
 
 Run commands below from the repository root. Use fresh output directories for
 experiments; characterization and cache sweeps refuse to overwrite completed
-results. The benchmark overwrites its requested output, so give it a new path.
+results. The ABC1 benchmark requires unused JSON and Markdown output paths.
 
 ## Exact phrase models
 
@@ -60,6 +60,12 @@ comparators are reported, not replaced by invented measurements. The
 [benchmark study](results/anchor-baseline-2026-09-26/README.md) retains its
 negative findings and explains timing and memory limitations.
 
+Add `--schedule-controls` to the same command to include `reverse`,
+`left-first` and `right-first`. Reverse starts from a suffix seed. The
+two fixed orders keep the midpoint seed and finish one side at a time.
+All five ABC1 strategies use the original framing, literal and match prices,
+and raw fallback. The report includes total encoded bytes for each codec.
+
 ## Native PPC1 benchmark
 
 After building the C++ CLI, generate a corpus and run the subprocess benchmark:
@@ -77,6 +83,22 @@ JSON summary; subprocess overhead remains part of measured time. An equivalent
 Make entry point is `make -C ppc -f bench/Makefile bench CORPUS=/tmp/ppc-corpus
 OUT=/tmp/ppc-benchmark` (on one command line).
 
+Every warmup and measured encode uses a new output path. The harness compares
+encoded bytes and decodes each trial before accepting it. In schema 2,
+`corpus_ratio` divides total input bytes by total encoded bytes. `mean_ratio`
+weights files equally. Latency and throughput percentiles are calculated from
+their respective samples. Check `skipped_baselines` before interpreting results.
+Use a fresh output directory to retain previous metrics and summaries.
+
+Run the boundary and file-handling checks after building both CLIs.
+
+```sh
+export PPC_CPP="$PWD/ppc/build/ppc"
+export PPC_RUST="$PWD/ppc/rust/target/release/ppc-rs"
+python3 -m unittest discover -s ppc/bench -v
+python3 ppc/bench/check_parity.py --cpp "$PPC_CPP" --rust "$PPC_RUST"
+```
+
 ## Resident-cache byte model
 
 ```sh
@@ -91,6 +113,33 @@ the input, output sink, metadata, and Python objects. The
 [study](results/resident-cache-v1-2026-09-27/README.md) gives the complete binary,
 family, and exploratory reproduction commands. Larger cases can be expensive.
 
+### Held-out comparison
+
+Choose an unused corpus directory with exactly three subdirectories named
+`source`, `structured` and `binary`. Supply distinct regular files of at
+least 64 bytes in each. Use files reserved before tuning. The report contains
+sampled bytes and path names, so choose material suitable for the intended audience.
+
+```sh
+export PYTHONPATH=ppc/research
+digest=$(python3 -m anchor_compression.heldout freeze --corpus corpus --manifest plan.json)
+python3 -m anchor_compression.heldout evaluate --corpus corpus --manifest plan.json \
+  --manifest-sha256 "$digest" --jobs 2 --output observed.json
+python3 -m anchor_compression.heldout verify --corpus corpus --manifest plan.json \
+  --manifest-sha256 "$digest" --output observed.json
+```
+
+Keep the manifest and its digest before evaluating. One deterministic slice
+per file at 32, 48 and 64 bytes is tested with a four-byte seed and windows
+of 2, 4 and 8 bytes per side. Slices can overlap. Each fixed order optimizes
+the seed location independently. For each fragment the report selects the
+cheapest fixed order and the cheapest of four directional controls. It sums
+complete frames after raw fallback and retains ties and losses. Positive
+`bytes_saved` favors adaptive scheduling. `joint_wins` counts strict wins
+against both groups. Verification checks the original files, manifest, source
+hashes, frame replay and summary arithmetic with the generating code. Re-run
+the solver in a separate output file to independently reproduce the search.
+
 ## Tests and dataset checks
 
 ```sh
@@ -99,8 +148,16 @@ PYTHONPATH=ppc/research python3 ppc/research/tests/verify_r1_results.py \
   --results-root ppc/research/results --output /tmp/anchor-data-check.json
 ```
 
-The dataset checker compares raw hashes, coverage, histograms, and selected
-witness costs using an independent recurrence. It does not re-solve every row.
+The standard-library checker requires all three R1 sweeps. It checks raw
+hashes, coverage, profile consistency, histograms and selected witness costs.
+For a partial archive, `--allow-subset` labels the result as a subset.
+The optional NumPy checker recomputes every forward, sequential and split
+cost from the frozen domain without importing the reference parser.
+
+```sh
+python3 -O ppc/research/tests/verify_r1_profiles.py
+```
+
 For cache data in a normal checkout or source archive:
 
 ```sh

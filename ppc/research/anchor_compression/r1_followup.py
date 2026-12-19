@@ -8,16 +8,26 @@ from pathlib import Path
 from .characterize import measure, provenance, representatives
 from .search import exact_forward_parse
 
+BINARY = str.maketrans('01', 'AB')
+
 
 def controls(directory):
     result = []
     for path in sorted(directory.glob('n*.json')):
         report = json.loads(path.read_text())
-        raw = directory / report['raw_file']
-        assert hashlib.sha256(raw.read_bytes()).hexdigest() == report['raw_sha256']
+        raw = path.with_suffix('.jsonl.gz')
+        if (report['raw_file'] != raw.name
+                or hashlib.sha256(raw.read_bytes()).hexdigest() != report['raw_sha256']):
+            raise ValueError(f'{path}: raw file or SHA256 mismatch')
         with gzip.open(raw, 'rt') as handle:
-            rows = {r['string']: r for r in map(json.loads, handle)}
-        assert len(rows) == 2 ** report['length']
+            rows = {}
+            n = report['length']
+            for index, row in enumerate(map(json.loads, handle)):
+                if index >= 2 ** n or row['string'] != format(index, f'0{n}b').translate(BINARY):
+                    raise ValueError(f'{path}: wrong binary enumeration at row {index}')
+                rows[row['string']] = row
+        if len(rows) != 2 ** n:
+            raise ValueError(f'{path}: incomplete binary domain')
         stats = {'length': report['length'], 'strings': len(rows),
                  'raw_sha256': report['raw_sha256']}
         for mode, prefix in (('sequential', 'seq'), ('split', 'split')):
@@ -28,9 +38,11 @@ def controls(directory):
                 reverse = rows[text[::-1]]
                 complement = rows[text.translate(str.maketrans('AB', 'BA'))]
                 profile = row[f'{prefix}_cost_by_anchor']
-                assert profile == list(reversed(reverse[f'{prefix}_cost_by_anchor']))
-                assert profile == complement[f'{prefix}_cost_by_anchor']
-                assert row['forward'] == complement['forward']
+                if (len(profile) != n - report['anchor_length'] + 1
+                        or profile != list(reversed(reverse[f'{prefix}_cost_by_anchor']))
+                        or profile != complement[f'{prefix}_cost_by_anchor']
+                        or row['forward'] != complement['forward']):
+                    raise ValueError(f'{path}: {mode} symmetry or profile mismatch at {text}')
                 if row[mode] < min(row['forward'], reverse['forward']):
                     winners.append(text)
                 k = report['anchor_length']

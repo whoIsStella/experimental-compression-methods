@@ -43,7 +43,7 @@ class AnchorCodecTests(unittest.TestCase):
             b"ABCD" * 1025,
             rng.randbytes(769),
         ]
-        for strategy in ("anchor", "forward"):
+        for strategy in ("anchor", "forward", "reverse", "left-first", "right-first"):
             for data in samples:
                 with self.subTest(strategy=strategy, size=len(data)):
                     encoded = compress(
@@ -51,6 +51,37 @@ class AnchorCodecTests(unittest.TestCase):
                         max_match=128, strategy=strategy,
                     )
                     self.assertEqual(decompress(encoded), data)
+
+    def test_schedule_controls_use_the_declared_anchor_and_token_order(self):
+        data = b"ABCD" * 3
+        # Four raw seed bytes, followed by two 4-byte copies. Decode the
+        # wire tags independently so a control cannot alias another strategy.
+        for strategy, start, sides in [
+            ("forward", 0, [1, 1]), ("reverse", 8, [0, 0]),
+            ("left-first", 4, [0, 1]), ("right-first", 4, [1, 0]),
+        ]:
+            with self.subTest(strategy=strategy):
+                encoded = compress(data, strategy=strategy, anchor_length=4)
+                self.assertEqual(decompress(encoded), data)
+                payload = encoded[11:]
+                self.assertEqual(payload[:7], bytes([1, start, 4]) + b"ABCD")
+                self.assertEqual(list(payload[7::2]), [18 + side for side in sides])
+
+    def test_fixed_orders_include_literal_runs(self):
+        data = b"!" + b"ABCD" * 16 + b"?"
+        for strategy, first in [("left-first", 0), ("right-first", 1)]:
+            encoded = compress(data, strategy=strategy, anchor_length=4)
+            self.assertEqual(decompress(encoded), data)
+            payload = encoded[11:]
+            self.assertEqual(payload[0], 1)
+            pos, sides = 7, []
+            while pos < len(payload):
+                token = payload[pos]
+                self.assertLess(token, 128)
+                sides.append(token & 1)
+                pos += 1 + (1 if token & 2 else token >> 2)
+            self.assertEqual(set(sides), {0, 1})
+            self.assertEqual(sides, sorted(sides, reverse=bool(first)))
 
     def test_block_and_anchor_boundaries(self):
         for size in (15, 16, 17, 255, 256, 257, 511, 512, 513):

@@ -33,7 +33,8 @@ The native C++ and Rust implementations provide the [PPC1 format](format.md),
 a deterministic lossless baseline with a backward window of at most 65,535
 bytes, literal runs of 1–128 bytes, and matches of 4–131 bytes. Build and CLI
 commands are in the repository README. Both implementations hold the entire
-input and output in memory. PPC1 has no checksum or configurable decode limit.
+input and output in memory. PPC1 has no checksum. The default decoded-output
+limit is 256 MiB. See [decoder limits and interface behavior](format.md#decoder-limits).
 
 ## Interpreting the studies
 
