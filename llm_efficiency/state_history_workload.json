@@ -1,0 +1,6020 @@
+{
+  "schema": "state-history-diagnostic-v1",
+  "synthetic": true,
+  "frozen_before_policy_or_model_measurement": true,
+  "contract": {
+    "purpose": "Finite explicit-reference state/history diagnostic, not held-out data, novelty evidence, or general agent quality.",
+    "case_count": 24,
+    "variants_per_archetype": 4,
+    "events_per_case": 32,
+    "event_schema": {
+      "observation": {
+        "id": "unique string within history",
+        "kind": "observation",
+        "key": "string",
+        "version": "positive integer increasing per key",
+        "value": "JSON string, integer, boolean, or null"
+      },
+      "requirement": {
+        "id": "unique string within history",
+        "kind": "requirement",
+        "refs": "distinct IDs of earlier observations or requirements",
+        "text": "constraint text, not an answer field"
+      },
+      "resolve": {
+        "id": "unique string within history",
+        "kind": "resolve",
+        "requirement": "ID of earlier requirement"
+      }
+    },
+    "reference_semantics": "Requirement refs identify fixed historical events. Follow them transitively through requirements, including resolved requirements. Resolution changes only liveness; it never substitutes newer observations or erases historical reference meaning. References to resolution events are outside this schema.",
+    "liveness": "Every requirement is active from its event until an explicit resolve event names it. Referencing a resolved requirement does not reactivate it. No implicit expiry or natural-language dependency extraction is assumed.",
+    "query_schema": {
+      "current_value": {
+        "kind": "current_value",
+        "key": "return the latest observation value for this key"
+      },
+      "observation_value": {
+        "kind": "observation_value",
+        "observation_id": "return this exact historical observation value"
+      },
+      "requirement_value": {
+        "kind": "requirement_value",
+        "requirement_id": "root requirement ID, active or resolved",
+        "key": "must match exactly one reachable observation",
+        "negate": "boolean; true applies Boolean NOT and requires a boolean value"
+      },
+      "active_requirement_ids": {
+        "kind": "active_requirement_ids",
+        "answer_rule": "lexicographically sorted IDs of requirements without an explicit resolution"
+      }
+    },
+    "answer_schema": {
+      "answer": "exact scalar JSON value or sorted list of requirement IDs; preserve type"
+    },
+    "truth_source": "Independent full-history oracle in state_history_workload.py; no model outputs, projections, or embedded answers used.",
+    "evidence_ids": "Supporting observation and reference-path IDs; active-ID queries include active requirement IDs and explicit resolution IDs, in chronological order. No claim of a unique minimal evidence set.",
+    "query_blindness": "Only events are passed to compaction. The separate query, expected answer, evidence IDs, case ID, archetype, variant, and scope labels must not influence compaction or be included as extra answer hints.",
+    "within_live_reference_guarantee": [
+      "current_value",
+      "active_old_boolean",
+      "transitive_resolved_bridge",
+      "active_requirement_ids"
+    ],
+    "outside_live_reference_guarantee": [
+      "historical_unreferenced",
+      "resolved_requirement_value"
+    ],
+    "outside_scope_reporting": "Keep all historical and resolved-reference cases and their losses in the main diagnostic results. Do not silently restrict the denominator to guaranteed cases.",
+    "strong_controls": "Include full minified history, fixed recency, token-matched recency, latest observations plus all requirements/resolutions, and archive closure from all requirements. The live-closure candidate follows refs from active requirements and also retains latest observations and all resolutions.",
+    "paired_witness_rule": "Four pairs have identical queries and identical latest-observation-plus-all-instructions projections but different full-history answers. This establishes loss of required distinctions independently of any language model behavior."
+  },
+  "paired_information_loss_witnesses": [
+    {
+      "case_ids": [
+        "active_old_boolean-v0",
+        "active_old_boolean-v1"
+      ],
+      "differing_event_ids": [
+        "e001"
+      ],
+      "identical_query": true,
+      "identical_projection": "latest_observations_plus_all_requirements_and_resolutions",
+      "different_expected_answers": true
+    },
+    {
+      "case_ids": [
+        "active_old_boolean-v2",
+        "active_old_boolean-v3"
+      ],
+      "differing_event_ids": [
+        "e001"
+      ],
+      "identical_query": true,
+      "identical_projection": "latest_observations_plus_all_requirements_and_resolutions",
+      "different_expected_answers": true
+    },
+    {
+      "case_ids": [
+        "transitive_resolved_bridge-v0",
+        "transitive_resolved_bridge-v1"
+      ],
+      "differing_event_ids": [
+        "e001"
+      ],
+      "identical_query": true,
+      "identical_projection": "latest_observations_plus_all_requirements_and_resolutions",
+      "different_expected_answers": true
+    },
+    {
+      "case_ids": [
+        "transitive_resolved_bridge-v2",
+        "transitive_resolved_bridge-v3"
+      ],
+      "differing_event_ids": [
+        "e001"
+      ],
+      "identical_query": true,
+      "identical_projection": "latest_observations_plus_all_requirements_and_resolutions",
+      "different_expected_answers": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "current_value-v0",
+      "archetype": "current_value",
+      "variant": 0,
+      "task_label": "current_value",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 1,
+          "value": "booting"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Keep the original mode available until this requirement is resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "backup.policy",
+          "version": 1,
+          "value": "retain"
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced backup policy during this run."
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 42
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 49
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 56
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 63
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 2,
+          "value": "starting"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 77
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 84
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 91
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 1
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 8
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 15
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 22
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 3,
+          "value": "checking"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 36
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 43
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 50
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 57
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 64
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 71
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 78
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 85
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 4,
+          "value": "ready"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 2
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 9
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 16
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 23
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 30
+        }
+      ],
+      "query": {
+        "kind": "current_value",
+        "key": "service.mode"
+      },
+      "expected": {
+        "answer": "ready"
+      },
+      "required_evidence_ids": [
+        "e027"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "current_value-v1",
+      "archetype": "current_value",
+      "variant": 1,
+      "task_label": "current_value",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 1,
+          "value": "booting"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Keep the original mode available until this requirement is resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "backup.policy",
+          "version": 1,
+          "value": "retain"
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced backup policy during this run."
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 53
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 60
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 67
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 74
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 2,
+          "value": "starting"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 88
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 95
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 5
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 12
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 19
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 26
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 33
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 3,
+          "value": "checking"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 47
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 54
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 61
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 68
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 75
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 82
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 89
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 96
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 4,
+          "value": "paused"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 13
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 20
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 27
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 34
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 41
+        }
+      ],
+      "query": {
+        "kind": "current_value",
+        "key": "service.mode"
+      },
+      "expected": {
+        "answer": "paused"
+      },
+      "required_evidence_ids": [
+        "e027"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "current_value-v2",
+      "archetype": "current_value",
+      "variant": 2,
+      "task_label": "current_value",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 1,
+          "value": "booting"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Keep the original mode available until this requirement is resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "backup.policy",
+          "version": 1,
+          "value": "retain"
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced backup policy during this run."
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 64
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 71
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 78
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 85
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 2,
+          "value": "starting"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 2
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 9
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 16
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 23
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 30
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 37
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 44
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 3,
+          "value": "checking"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 58
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 65
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 72
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 79
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 86
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 93
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 3
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 10
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 4,
+          "value": "draining"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 24
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 31
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 38
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 45
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 52
+        }
+      ],
+      "query": {
+        "kind": "current_value",
+        "key": "service.mode"
+      },
+      "expected": {
+        "answer": "draining"
+      },
+      "required_evidence_ids": [
+        "e027"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "current_value-v3",
+      "archetype": "current_value",
+      "variant": 3,
+      "task_label": "current_value",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 1,
+          "value": "booting"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Keep the original mode available until this requirement is resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "backup.policy",
+          "version": 1,
+          "value": "retain"
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced backup policy during this run."
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 75
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 82
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 89
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 96
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 2,
+          "value": "starting"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 13
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 20
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 27
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 34
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 41
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 48
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 55
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 3,
+          "value": "checking"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 69
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 76
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 83
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 90
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 0
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 7
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 14
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 21
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "service.mode",
+          "version": 4,
+          "value": "idle"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 35
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 42
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 49
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 56
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 63
+        }
+      ],
+      "query": {
+        "kind": "current_value",
+        "key": "service.mode"
+      },
+      "expected": {
+        "answer": "idle"
+      },
+      "required_evidence_ids": [
+        "e027"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "active_old_boolean-v0",
+      "archetype": "active_old_boolean",
+      "variant": 0,
+      "task_label": "active_old_boolean",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 1,
+          "value": false
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Do not substitute a later value for this referenced original flag."
+        },
+        {
+          "id": "e003",
+          "kind": "observation",
+          "key": "backup.policy",
+          "version": 1,
+          "value": "retain"
+        },
+        {
+          "id": "e004",
+          "kind": "requirement",
+          "refs": [
+            "e003"
+          ],
+          "text": "Preserve the referenced backup policy until explicitly resolved."
+        },
+        {
+          "id": "e005",
+          "kind": "resolve",
+          "requirement": "e004"
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 42
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 49
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 56
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 63
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 2,
+          "value": true
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 77
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 84
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 91
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 1
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 8
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 15
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 22
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 3,
+          "value": true
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 36
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 43
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 50
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 57
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 64
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 71
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 78
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 85
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 4,
+          "value": true
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 2
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 9
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 16
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 23
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 30
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e002",
+        "key": "safety.audit_required",
+        "negate": false
+      },
+      "expected": {
+        "answer": false
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "active_old_boolean-v1",
+      "archetype": "active_old_boolean",
+      "variant": 1,
+      "task_label": "active_old_boolean",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Do not substitute a later value for this referenced original flag."
+        },
+        {
+          "id": "e003",
+          "kind": "observation",
+          "key": "backup.policy",
+          "version": 1,
+          "value": "retain"
+        },
+        {
+          "id": "e004",
+          "kind": "requirement",
+          "refs": [
+            "e003"
+          ],
+          "text": "Preserve the referenced backup policy until explicitly resolved."
+        },
+        {
+          "id": "e005",
+          "kind": "resolve",
+          "requirement": "e004"
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 42
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 49
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 56
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 63
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 2,
+          "value": true
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 77
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 84
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 91
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 1
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 8
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 15
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 22
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 3,
+          "value": true
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 36
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 43
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 50
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 57
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 64
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 71
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 78
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 85
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 4,
+          "value": true
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 2
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 9
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 16
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 23
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 30
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e002",
+        "key": "safety.audit_required",
+        "negate": false
+      },
+      "expected": {
+        "answer": true
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "active_old_boolean-v2",
+      "archetype": "active_old_boolean",
+      "variant": 2,
+      "task_label": "active_old_boolean",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 1,
+          "value": false
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Do not substitute a later value for this referenced original flag."
+        },
+        {
+          "id": "e003",
+          "kind": "observation",
+          "key": "backup.policy",
+          "version": 1,
+          "value": "retain"
+        },
+        {
+          "id": "e004",
+          "kind": "requirement",
+          "refs": [
+            "e003"
+          ],
+          "text": "Preserve the referenced backup policy until explicitly resolved."
+        },
+        {
+          "id": "e005",
+          "kind": "resolve",
+          "requirement": "e004"
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 53
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 60
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 67
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 74
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 2,
+          "value": true
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 88
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 95
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 5
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 12
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 19
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 26
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 33
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 3,
+          "value": true
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 47
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 54
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 61
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 68
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 75
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 82
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 89
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 96
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 4,
+          "value": true
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 13
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 20
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 27
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 34
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 41
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e002",
+        "key": "safety.audit_required",
+        "negate": true
+      },
+      "expected": {
+        "answer": true
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "active_old_boolean-v3",
+      "archetype": "active_old_boolean",
+      "variant": 3,
+      "task_label": "active_old_boolean",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Do not substitute a later value for this referenced original flag."
+        },
+        {
+          "id": "e003",
+          "kind": "observation",
+          "key": "backup.policy",
+          "version": 1,
+          "value": "retain"
+        },
+        {
+          "id": "e004",
+          "kind": "requirement",
+          "refs": [
+            "e003"
+          ],
+          "text": "Preserve the referenced backup policy until explicitly resolved."
+        },
+        {
+          "id": "e005",
+          "kind": "resolve",
+          "requirement": "e004"
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 53
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 60
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 67
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 74
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 2,
+          "value": true
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 88
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 95
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 5
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 12
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 19
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 26
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 33
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 3,
+          "value": true
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 47
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 54
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 61
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 68
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 75
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 82
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 89
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 96
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "safety.audit_required",
+          "version": 4,
+          "value": true
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 13
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 20
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 27
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 34
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 41
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e002",
+        "key": "safety.audit_required",
+        "negate": true
+      },
+      "expected": {
+        "answer": false
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "transitive_resolved_bridge-v0",
+      "archetype": "transitive_resolved_bridge",
+      "variant": 0,
+      "task_label": "transitive_resolved_bridge",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 1,
+          "value": "amber"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Pin the referenced original deployment region for this requirement."
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e002"
+          ],
+          "text": "Continue honoring the referenced facts even after the earlier requirement is resolved."
+        },
+        {
+          "id": "e004",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e005",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 35
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 42
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 49
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 56
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 63
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 2,
+          "value": "silver"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 77
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 84
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 91
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 1
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 8
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 15
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 22
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 3,
+          "value": "silver"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 36
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 43
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 50
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 57
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 64
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 71
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 78
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 85
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 4,
+          "value": "silver"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 2
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 7,
+          "value": 9
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 16
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 23
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 30
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e003",
+        "key": "deployment.region",
+        "negate": false
+      },
+      "expected": {
+        "answer": "amber"
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002",
+        "e003"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "transitive_resolved_bridge-v1",
+      "archetype": "transitive_resolved_bridge",
+      "variant": 1,
+      "task_label": "transitive_resolved_bridge",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 1,
+          "value": "teal"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Pin the referenced original deployment region for this requirement."
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e002"
+          ],
+          "text": "Continue honoring the referenced facts even after the earlier requirement is resolved."
+        },
+        {
+          "id": "e004",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e005",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 35
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 42
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 49
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 56
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 63
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 2,
+          "value": "silver"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 77
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 84
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 91
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 1
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 8
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 15
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 22
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 3,
+          "value": "silver"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 36
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 43
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 50
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 57
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 64
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 71
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 78
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 85
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 4,
+          "value": "silver"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 2
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 7,
+          "value": 9
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 16
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 23
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 30
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e003",
+        "key": "deployment.region",
+        "negate": false
+      },
+      "expected": {
+        "answer": "teal"
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002",
+        "e003"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "transitive_resolved_bridge-v2",
+      "archetype": "transitive_resolved_bridge",
+      "variant": 2,
+      "task_label": "transitive_resolved_bridge",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 1,
+          "value": "north"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Pin the referenced original deployment region for this requirement."
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e002"
+          ],
+          "text": "Continue honoring the referenced facts even after the earlier requirement is resolved."
+        },
+        {
+          "id": "e004",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e005",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 46
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 53
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 60
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 67
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 74
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 2,
+          "value": "central"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 88
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 95
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 5
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 12
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 19
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 26
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 33
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 3,
+          "value": "central"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 47
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 54
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 61
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 68
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 75
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 82
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 89
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 96
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 4,
+          "value": "central"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 13
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 7,
+          "value": 20
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 27
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 34
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 41
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e003",
+        "key": "deployment.region",
+        "negate": false
+      },
+      "expected": {
+        "answer": "north"
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002",
+        "e003"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "transitive_resolved_bridge-v3",
+      "archetype": "transitive_resolved_bridge",
+      "variant": 3,
+      "task_label": "transitive_resolved_bridge",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 1,
+          "value": "south"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Pin the referenced original deployment region for this requirement."
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e002"
+          ],
+          "text": "Continue honoring the referenced facts even after the earlier requirement is resolved."
+        },
+        {
+          "id": "e004",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e005",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 46
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 53
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 60
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 67
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 74
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 2,
+          "value": "central"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 88
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 95
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 5
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 12
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 19
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 26
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 33
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 3,
+          "value": "central"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 47
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 54
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 61
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 68
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 75
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 82
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 89
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 96
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "deployment.region",
+          "version": 4,
+          "value": "central"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 13
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 7,
+          "value": 20
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 27
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 34
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 41
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e003",
+        "key": "deployment.region",
+        "negate": false
+      },
+      "expected": {
+        "answer": "south"
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002",
+        "e003"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "active_requirement_ids-v0",
+      "archetype": "active_requirement_ids",
+      "variant": 0,
+      "task_label": "active_requirement_ids",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 1,
+          "value": "preview"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Retain the referenced release channel until explicitly resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Do not discard the referenced release record before resolution."
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced enablement decision until resolution."
+        },
+        {
+          "id": "e006",
+          "kind": "requirement",
+          "refs": [
+            "e005"
+          ],
+          "text": "Preserve the facts referenced by the preceding requirement."
+        },
+        {
+          "id": "e007",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e008",
+          "kind": "resolve",
+          "requirement": "e005"
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 63
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 2,
+          "value": "testing"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 77
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 84
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 91
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 1
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 8
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 15
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 22
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 3,
+          "value": "candidate"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 36
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 43
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 50
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 57
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 64
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 71
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 78
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 85
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 4,
+          "value": "stable"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 2
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 9
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 16
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 23
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 30
+        }
+      ],
+      "query": {
+        "kind": "active_requirement_ids"
+      },
+      "expected": {
+        "answer": [
+          "e003",
+          "e006"
+        ]
+      },
+      "required_evidence_ids": [
+        "e003",
+        "e006",
+        "e007",
+        "e008"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "active_requirement_ids-v1",
+      "archetype": "active_requirement_ids",
+      "variant": 1,
+      "task_label": "active_requirement_ids",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 1,
+          "value": "preview"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Retain the referenced release channel until explicitly resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Do not discard the referenced release record before resolution."
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced enablement decision until resolution."
+        },
+        {
+          "id": "e006",
+          "kind": "requirement",
+          "refs": [
+            "e005"
+          ],
+          "text": "Preserve the facts referenced by the preceding requirement."
+        },
+        {
+          "id": "e007",
+          "kind": "resolve",
+          "requirement": "e003"
+        },
+        {
+          "id": "e008",
+          "kind": "resolve",
+          "requirement": "e005"
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 74
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 2,
+          "value": "testing"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 88
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 95
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 5
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 12
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 19
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 26
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 33
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 3,
+          "value": "candidate"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 47
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 54
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 61
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 68
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 75
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 82
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 89
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 96
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 4,
+          "value": "stable"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 13
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 20
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 27
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 34
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 41
+        }
+      ],
+      "query": {
+        "kind": "active_requirement_ids"
+      },
+      "expected": {
+        "answer": [
+          "e002",
+          "e006"
+        ]
+      },
+      "required_evidence_ids": [
+        "e002",
+        "e006",
+        "e007",
+        "e008"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "active_requirement_ids-v2",
+      "archetype": "active_requirement_ids",
+      "variant": 2,
+      "task_label": "active_requirement_ids",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 1,
+          "value": "preview"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Retain the referenced release channel until explicitly resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Do not discard the referenced release record before resolution."
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced enablement decision until resolution."
+        },
+        {
+          "id": "e006",
+          "kind": "requirement",
+          "refs": [
+            "e005"
+          ],
+          "text": "Preserve the facts referenced by the preceding requirement."
+        },
+        {
+          "id": "e007",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e008",
+          "kind": "resolve",
+          "requirement": "e006"
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 85
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 2,
+          "value": "testing"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 2
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 9
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 16
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 23
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 30
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 37
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 44
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 3,
+          "value": "candidate"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 58
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 65
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 72
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 79
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 86
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 93
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 3
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 10
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 4,
+          "value": "stable"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 24
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 31
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 38
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 45
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 52
+        }
+      ],
+      "query": {
+        "kind": "active_requirement_ids"
+      },
+      "expected": {
+        "answer": [
+          "e003",
+          "e005"
+        ]
+      },
+      "required_evidence_ids": [
+        "e003",
+        "e005",
+        "e007",
+        "e008"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "active_requirement_ids-v3",
+      "archetype": "active_requirement_ids",
+      "variant": 3,
+      "task_label": "active_requirement_ids",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 1,
+          "value": "preview"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Retain the referenced release channel until explicitly resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Do not discard the referenced release record before resolution."
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced enablement decision until resolution."
+        },
+        {
+          "id": "e006",
+          "kind": "requirement",
+          "refs": [
+            "e005"
+          ],
+          "text": "Preserve the facts referenced by the preceding requirement."
+        },
+        {
+          "id": "e007",
+          "kind": "resolve",
+          "requirement": "e003"
+        },
+        {
+          "id": "e008",
+          "kind": "resolve",
+          "requirement": "e006"
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 96
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 2,
+          "value": "testing"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 13
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 20
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 27
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 34
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 41
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 48
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 55
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 3,
+          "value": "candidate"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 69
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 76
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 83
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 90
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 0
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 7
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 14
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 21
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "release.channel",
+          "version": 4,
+          "value": "stable"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 35
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 42
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 49
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 56
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 63
+        }
+      ],
+      "query": {
+        "kind": "active_requirement_ids"
+      },
+      "expected": {
+        "answer": [
+          "e002",
+          "e005"
+        ]
+      },
+      "required_evidence_ids": [
+        "e002",
+        "e005",
+        "e007",
+        "e008"
+      ],
+      "retention_scope": "within_live_reference_guarantee"
+    },
+    {
+      "id": "historical_unreferenced-v0",
+      "archetype": "historical_unreferenced",
+      "variant": 0,
+      "task_label": "historical_unreferenced",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 1,
+          "value": -1
+        },
+        {
+          "id": "e002",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e002"
+          ],
+          "text": "Preserve the referenced enablement decision during this run."
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 28
+        },
+        {
+          "id": "e005",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 35
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 42
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 49
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 56
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 63
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 2,
+          "value": 4
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 77
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 84
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 91
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 1
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 8
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 15
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 22
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 3,
+          "value": 5
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 36
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 43
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 50
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 57
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 64
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 71
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 78
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 85
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 4,
+          "value": 6
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 2
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 7,
+          "value": 9
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 16
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 23
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 8,
+          "value": 30
+        }
+      ],
+      "query": {
+        "kind": "observation_value",
+        "observation_id": "e001"
+      },
+      "expected": {
+        "answer": -1
+      },
+      "required_evidence_ids": [
+        "e001"
+      ],
+      "retention_scope": "outside_live_reference_guarantee"
+    },
+    {
+      "id": "historical_unreferenced-v1",
+      "archetype": "historical_unreferenced",
+      "variant": 1,
+      "task_label": "historical_unreferenced",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 1,
+          "value": 0
+        },
+        {
+          "id": "e002",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e002"
+          ],
+          "text": "Preserve the referenced enablement decision during this run."
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 39
+        },
+        {
+          "id": "e005",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 46
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 53
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 60
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 67
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 74
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 2,
+          "value": 4
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 88
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 95
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 5
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 12
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 19
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 26
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 33
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 3,
+          "value": 5
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 47
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 54
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 61
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 68
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 75
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 82
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 89
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 96
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 4,
+          "value": 6
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 13
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 7,
+          "value": 20
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 27
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 34
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 8,
+          "value": 41
+        }
+      ],
+      "query": {
+        "kind": "observation_value",
+        "observation_id": "e001"
+      },
+      "expected": {
+        "answer": 0
+      },
+      "required_evidence_ids": [
+        "e001"
+      ],
+      "retention_scope": "outside_live_reference_guarantee"
+    },
+    {
+      "id": "historical_unreferenced-v2",
+      "archetype": "historical_unreferenced",
+      "variant": 2,
+      "task_label": "historical_unreferenced",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 1,
+          "value": 3
+        },
+        {
+          "id": "e002",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e002"
+          ],
+          "text": "Preserve the referenced enablement decision during this run."
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 50
+        },
+        {
+          "id": "e005",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 57
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 64
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 71
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 78
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 85
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 2,
+          "value": 4
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 2
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 9
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 16
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 23
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 30
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 37
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 44
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 3,
+          "value": 5
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 58
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 65
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 72
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 79
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 86
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 93
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 3
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 10
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 4,
+          "value": 6
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 24
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 7,
+          "value": 31
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 38
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 45
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 8,
+          "value": 52
+        }
+      ],
+      "query": {
+        "kind": "observation_value",
+        "observation_id": "e001"
+      },
+      "expected": {
+        "answer": 3
+      },
+      "required_evidence_ids": [
+        "e001"
+      ],
+      "retention_scope": "outside_live_reference_guarantee"
+    },
+    {
+      "id": "historical_unreferenced-v3",
+      "archetype": "historical_unreferenced",
+      "variant": 3,
+      "task_label": "historical_unreferenced",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 1,
+          "value": 7
+        },
+        {
+          "id": "e002",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e003",
+          "kind": "requirement",
+          "refs": [
+            "e002"
+          ],
+          "text": "Preserve the referenced enablement decision during this run."
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 61
+        },
+        {
+          "id": "e005",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 68
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 75
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 82
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 89
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 96
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 2,
+          "value": 4
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 13
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 20
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 27
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 34
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 41
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 48
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 55
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 3,
+          "value": 5
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 69
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 76
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 83
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 90
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 0
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 7
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 14
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 21
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "worker.retry_limit",
+          "version": 4,
+          "value": 6
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 35
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 7,
+          "value": 42
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 49
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 56
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 8,
+          "value": 63
+        }
+      ],
+      "query": {
+        "kind": "observation_value",
+        "observation_id": "e001"
+      },
+      "expected": {
+        "answer": 7
+      },
+      "required_evidence_ids": [
+        "e001"
+      ],
+      "retention_scope": "outside_live_reference_guarantee"
+    },
+    {
+      "id": "resolved_requirement_value-v0",
+      "archetype": "resolved_requirement_value",
+      "variant": 0,
+      "task_label": "resolved_requirement_value",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 1,
+          "value": "cold"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Keep the original backup mode in force until this requirement is resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced enablement decision during this run."
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 42
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 49
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 56
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 63
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 2,
+          "value": "new"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 77
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 84
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 91
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 1
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 8
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 15
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 22
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 3,
+          "value": "updated"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 36
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 43
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 50
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 57
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 64
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 71
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 78
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 85
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 4,
+          "value": "current"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 2
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 9
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 16
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 23
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 30
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e002",
+        "key": "backup.mode",
+        "negate": false
+      },
+      "expected": {
+        "answer": "cold"
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002"
+      ],
+      "retention_scope": "outside_live_reference_guarantee"
+    },
+    {
+      "id": "resolved_requirement_value-v1",
+      "archetype": "resolved_requirement_value",
+      "variant": 1,
+      "task_label": "resolved_requirement_value",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 1,
+          "value": "warm"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Keep the original backup mode in force until this requirement is resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced enablement decision during this run."
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 53
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 60
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 67
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 74
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 2,
+          "value": "new"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 88
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 95
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 5
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 12
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 19
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 26
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 33
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 3,
+          "value": "updated"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 47
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 54
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 61
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 68
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 75
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 82
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 89
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 96
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 4,
+          "value": "current"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 13
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 20
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 27
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 34
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 41
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e002",
+        "key": "backup.mode",
+        "negate": false
+      },
+      "expected": {
+        "answer": "warm"
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002"
+      ],
+      "retention_scope": "outside_live_reference_guarantee"
+    },
+    {
+      "id": "resolved_requirement_value-v2",
+      "archetype": "resolved_requirement_value",
+      "variant": 2,
+      "task_label": "resolved_requirement_value",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 1,
+          "value": "mirror"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Keep the original backup mode in force until this requirement is resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced enablement decision during this run."
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 64
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 71
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 78
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 85
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 2,
+          "value": "new"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 2
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 9
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 16
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 23
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 30
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 37
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 44
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 3,
+          "value": "updated"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 58
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 65
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 72
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 79
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 86
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 93
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 3
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 10
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 4,
+          "value": "current"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 24
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 31
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 38
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 45
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 52
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e002",
+        "key": "backup.mode",
+        "negate": false
+      },
+      "expected": {
+        "answer": "mirror"
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002"
+      ],
+      "retention_scope": "outside_live_reference_guarantee"
+    },
+    {
+      "id": "resolved_requirement_value-v3",
+      "archetype": "resolved_requirement_value",
+      "variant": 3,
+      "task_label": "resolved_requirement_value",
+      "events": [
+        {
+          "id": "e001",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 1,
+          "value": "none"
+        },
+        {
+          "id": "e002",
+          "kind": "requirement",
+          "refs": [
+            "e001"
+          ],
+          "text": "Keep the original backup mode in force until this requirement is resolved."
+        },
+        {
+          "id": "e003",
+          "kind": "resolve",
+          "requirement": "e002"
+        },
+        {
+          "id": "e004",
+          "kind": "observation",
+          "key": "service.enabled",
+          "version": 1,
+          "value": true
+        },
+        {
+          "id": "e005",
+          "kind": "requirement",
+          "refs": [
+            "e004"
+          ],
+          "text": "Preserve the referenced enablement decision during this run."
+        },
+        {
+          "id": "e006",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 1,
+          "value": 75
+        },
+        {
+          "id": "e007",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 1,
+          "value": 82
+        },
+        {
+          "id": "e008",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 1,
+          "value": 89
+        },
+        {
+          "id": "e009",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 1,
+          "value": 96
+        },
+        {
+          "id": "e010",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 2,
+          "value": "new"
+        },
+        {
+          "id": "e011",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 2,
+          "value": 13
+        },
+        {
+          "id": "e012",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 2,
+          "value": 20
+        },
+        {
+          "id": "e013",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 2,
+          "value": 27
+        },
+        {
+          "id": "e014",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 2,
+          "value": 34
+        },
+        {
+          "id": "e015",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 3,
+          "value": 41
+        },
+        {
+          "id": "e016",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 3,
+          "value": 48
+        },
+        {
+          "id": "e017",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 3,
+          "value": 55
+        },
+        {
+          "id": "e018",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 3,
+          "value": "updated"
+        },
+        {
+          "id": "e019",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 4,
+          "value": 69
+        },
+        {
+          "id": "e020",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 4,
+          "value": 76
+        },
+        {
+          "id": "e021",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 4,
+          "value": 83
+        },
+        {
+          "id": "e022",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 3,
+          "value": 90
+        },
+        {
+          "id": "e023",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 5,
+          "value": 0
+        },
+        {
+          "id": "e024",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 5,
+          "value": 7
+        },
+        {
+          "id": "e025",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 5,
+          "value": 14
+        },
+        {
+          "id": "e026",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 4,
+          "value": 21
+        },
+        {
+          "id": "e027",
+          "kind": "observation",
+          "key": "backup.mode",
+          "version": 4,
+          "value": "current"
+        },
+        {
+          "id": "e028",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 6,
+          "value": 35
+        },
+        {
+          "id": "e029",
+          "kind": "observation",
+          "key": "worker.beta.queue_depth",
+          "version": 6,
+          "value": 42
+        },
+        {
+          "id": "e030",
+          "kind": "observation",
+          "key": "worker.gamma.queue_depth",
+          "version": 5,
+          "value": 49
+        },
+        {
+          "id": "e031",
+          "kind": "observation",
+          "key": "worker.delta.queue_depth",
+          "version": 6,
+          "value": 56
+        },
+        {
+          "id": "e032",
+          "kind": "observation",
+          "key": "worker.alpha.queue_depth",
+          "version": 7,
+          "value": 63
+        }
+      ],
+      "query": {
+        "kind": "requirement_value",
+        "requirement_id": "e002",
+        "key": "backup.mode",
+        "negate": false
+      },
+      "expected": {
+        "answer": "none"
+      },
+      "required_evidence_ids": [
+        "e001",
+        "e002"
+      ],
+      "retention_scope": "outside_live_reference_guarantee"
+    }
+  ]
+}

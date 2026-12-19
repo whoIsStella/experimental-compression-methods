@@ -10,13 +10,13 @@ The project started with several useful ideas:
 - an entropy-coding stage;
 - benchmarking against established compressors;
 - hardware/performance metrics;
-- a middle-out parsing hypothesis.
+- an anchor-based parsing hypothesis.
 
 Those are still useful research directions.
 
 ## What was removed from the active baseline
 
-The first prototype's LZ implementation emitted literals in a middle-out traversal order, but the decoder emitted them sequentially. It therefore did not implement a lossless round trip.
+The first prototype's LZ implementation emitted literals in an anchor-based traversal order, but the decoder emitted them sequentially. It therefore did not implement a lossless round trip.
 
 The rANS layer serialized tokens directly and was not an entropy coder.
 
@@ -35,9 +35,9 @@ A proposed change should first preserve:
 
 Then it can be evaluated for compression and performance.
 
-## Middle-out parsing
+## Anchor-based compression
 
-The middle-out idea is not discarded.
+The anchor-based idea is not discarded.
 
 A valid experiment needs to answer:
 

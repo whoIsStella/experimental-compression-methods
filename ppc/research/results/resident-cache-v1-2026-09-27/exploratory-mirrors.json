@@ -1,0 +1,199 @@
+{
+  "anchor_length": 4,
+  "block_counts": [
+    1,
+    2,
+    3
+  ],
+  "block_widths": [
+    4,
+    8
+  ],
+  "commit_sha": "48954009ab83d565bcc557848aee08d9a3505b66",
+  "domain": "exploratory mirrored distinct blocks",
+  "elapsed_seconds": 6.581849050009623,
+  "exhaustive": false,
+  "inputs": 6,
+  "metrics": {
+    "adaptive_gain_vs_fixed": {
+      "first_witness_by_value": {
+        "0": "mirror-q4-r1",
+        "5": "mirror-q8-r3"
+      },
+      "histogram": {
+        "0": 5,
+        "5": 1
+      }
+    },
+    "cache_penalty": {
+      "first_witness_by_value": {
+        "0": "mirror-q4-r1",
+        "1": "mirror-q8-r2",
+        "2": "mirror-q4-r3"
+      },
+      "histogram": {
+        "0": 3,
+        "1": 1,
+        "2": 2
+      }
+    },
+    "forced_adaptive_gain_vs_fixed": {
+      "first_witness_by_value": {
+        "0": "mirror-q4-r1",
+        "1": "mirror-q4-r3",
+        "5": "mirror-q8-r3"
+      },
+      "histogram": {
+        "0": 4,
+        "1": 1,
+        "5": 1
+      }
+    },
+    "forced_cache_penalty": {
+      "first_witness_by_value": {
+        "0": "mirror-q4-r1",
+        "1": "mirror-q4-r2",
+        "2": "mirror-q4-r3"
+      },
+      "histogram": {
+        "0": 2,
+        "1": 2,
+        "2": 2
+      }
+    },
+    "gain_vs_all_directional": {
+      "first_witness_by_value": {
+        "-1": "mirror-q4-r2",
+        "-2": "mirror-q8-r1",
+        "0": "mirror-q4-r1",
+        "3": "mirror-q8-r2",
+        "9": "mirror-q8-r3"
+      },
+      "histogram": {
+        "-1": 1,
+        "-2": 1,
+        "0": 2,
+        "3": 1,
+        "9": 1
+      }
+    },
+    "gain_vs_midpoint": {
+      "first_witness_by_value": {
+        "0": "mirror-q4-r1"
+      },
+      "histogram": {
+        "0": 6
+      }
+    },
+    "gain_vs_prefix": {
+      "first_witness_by_value": {
+        "0": "mirror-q4-r1",
+        "11": "mirror-q8-r3",
+        "5": "mirror-q8-r2"
+      },
+      "histogram": {
+        "0": 4,
+        "11": 1,
+        "5": 1
+      }
+    },
+    "gain_vs_rolling": {
+      "first_witness_by_value": {
+        "-2": "mirror-q8-r1",
+        "0": "mirror-q4-r1",
+        "4": "mirror-q8-r2",
+        "9": "mirror-q8-r3"
+      },
+      "histogram": {
+        "-2": 1,
+        "0": 3,
+        "4": 1,
+        "9": 1
+      }
+    }
+  },
+  "min_match": 4,
+  "model": "resident-cache-byte-v1",
+  "modes": {
+    "LR": {
+      "effective_frame_bytes_sum": 218,
+      "forced_frame_bytes_sum": 222,
+      "max_forced_reference_bytes": 20,
+      "raw_selected": 3
+    },
+    "RL": {
+      "effective_frame_bytes_sum": 218,
+      "forced_frame_bytes_sum": 222,
+      "max_forced_reference_bytes": 20,
+      "raw_selected": 3
+    },
+    "anchor": {
+      "effective_frame_bytes_sum": 213,
+      "forced_frame_bytes_sum": 216,
+      "max_forced_reference_bytes": 20,
+      "raw_selected": 3
+    },
+    "forward": {
+      "effective_frame_bytes_sum": 224,
+      "forced_frame_bytes_sum": 226,
+      "max_forced_reference_bytes": 20,
+      "raw_selected": 3
+    },
+    "midpoint": {
+      "effective_frame_bytes_sum": 213,
+      "forced_frame_bytes_sum": 216,
+      "max_forced_reference_bytes": 20,
+      "raw_selected": 3
+    },
+    "pinned-forward": {
+      "effective_frame_bytes_sum": 223,
+      "forced_frame_bytes_sum": 224,
+      "max_forced_reference_bytes": 20,
+      "raw_selected": 2
+    },
+    "pinned-reverse": {
+      "effective_frame_bytes_sum": 223,
+      "forced_frame_bytes_sum": 224,
+      "max_forced_reference_bytes": 20,
+      "raw_selected": 2
+    },
+    "prefix": {
+      "effective_frame_bytes_sum": 229,
+      "forced_frame_bytes_sum": 235,
+      "max_forced_reference_bytes": 16,
+      "raw_selected": 3
+    },
+    "reverse": {
+      "effective_frame_bytes_sum": 224,
+      "forced_frame_bytes_sum": 226,
+      "max_forced_reference_bytes": 20,
+      "raw_selected": 3
+    },
+    "suffix": {
+      "effective_frame_bytes_sum": 229,
+      "forced_frame_bytes_sum": 235,
+      "max_forced_reference_bytes": 16,
+      "raw_selected": 3
+    },
+    "unrestricted": {
+      "effective_frame_bytes_sum": 208,
+      "forced_frame_bytes_sum": 210,
+      "max_forced_reference_bytes": 52,
+      "raw_selected": 2
+    }
+  },
+  "note": "Exact static-byte diagnostic model; logical reference bytes exclude sink, encoded input and Python overhead. Timings include instrumentation; not throughput benchmarks.",
+  "note_selection": "Grid specified after a targeted q8 r3 exact witness. Not held-out evidence.",
+  "platform": "Linux-7.0.9+parrot7-amd64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "raw_file": "exploratory-mirrors.jsonl.gz",
+  "raw_sha256": "fb3470b54a35691727f821c2fa670dc0ec5245f81f6a905cf8a91558cefb0a9d",
+  "source_sha256": {
+    "ppc/docs/resident-cache-experiment.md": "07ed981a283da5391f9f2b235097702ecacf54debf1f9b27b97e00447a15af12",
+    "ppc/research/anchor_compression/cache_experiment.py": "ae3e96d874d4b06a0aaf987219b42bdd7407a6989777bb12d2eecaaa5706ab38",
+    "ppc/research/anchor_compression/cache_format.py": "3e37420557555aeae28487b6dd2d5cacbcef0da073d80ba0a2b73046c7271123",
+    "ppc/research/anchor_compression/cache_mirrors.py": "34baeeae383b92852b4ed3c4375944cbbd36908fadc33cd184583991e0ea8087",
+    "ppc/research/anchor_compression/cache_search.py": "71f5f855e9aa1a10b4b111dbd0ac10ec0da0471e7600441dc1d26bc55c832d60"
+  },
+  "window_rule": "block width"
+}

@@ -1,0 +1,232 @@
+{
+  "frames_replayed": 90563,
+  "frozen_rows": 8227,
+  "limitation": "Finite artifact integrity, replay, stored profile selection and summary verification; no re-solving or proof of global optimality.",
+  "runs": [
+    {
+      "frames_replayed": 66,
+      "provenance": {
+        "commit_sha": "48954009ab83d565bcc557848aee08d9a3505b66",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_mirrors.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 5
+      },
+      "rows": 6,
+      "run": "exploratory-mirrors",
+      "scope": "declared exploratory mirror grid, outside frozen domain"
+    },
+    {
+      "frames_replayed": 187,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 17,
+      "run": "families-w0",
+      "scope": "frozen families"
+    },
+    {
+      "frames_replayed": 187,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 17,
+      "run": "families-w2",
+      "scope": "frozen families"
+    },
+    {
+      "frames_replayed": 187,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 17,
+      "run": "families-w4",
+      "scope": "frozen families"
+    },
+    {
+      "frames_replayed": 176,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 16,
+      "run": "n04",
+      "scope": "frozen binary"
+    },
+    {
+      "frames_replayed": 352,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 32,
+      "run": "n05",
+      "scope": "frozen binary"
+    },
+    {
+      "frames_replayed": 704,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 64,
+      "run": "n06",
+      "scope": "frozen binary"
+    },
+    {
+      "frames_replayed": 1408,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 128,
+      "run": "n07",
+      "scope": "frozen binary"
+    },
+    {
+      "frames_replayed": 2816,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 256,
+      "run": "n08",
+      "scope": "frozen binary"
+    },
+    {
+      "frames_replayed": 5632,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 512,
+      "run": "n09",
+      "scope": "frozen binary"
+    },
+    {
+      "frames_replayed": 11264,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 1024,
+      "run": "n10",
+      "scope": "frozen binary"
+    },
+    {
+      "frames_replayed": 22528,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 2048,
+      "run": "n11",
+      "scope": "frozen binary"
+    },
+    {
+      "frames_replayed": 45056,
+      "provenance": {
+        "commit_sha": "1b84f4b98024465649e8c426c5a2443630780bbb",
+        "local_sources_different": [],
+        "local_sources_matching": [
+          "ppc/docs/resident-cache-experiment.md",
+          "ppc/research/anchor_compression/cache_experiment.py",
+          "ppc/research/anchor_compression/cache_format.py",
+          "ppc/research/anchor_compression/cache_search.py"
+        ],
+        "source_blobs_verified": 4
+      },
+      "rows": 4096,
+      "run": "n12",
+      "scope": "frozen binary"
+    }
+  ],
+  "scope": "complete frozen domain",
+  "status": "verified",
+  "total_rows": 8233
+}

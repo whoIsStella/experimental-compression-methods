@@ -98,3 +98,33 @@ jobs:
         with:
           name: benchmark-smoke
           path: ppc/out_bench
+
+
+  anchor-compression-reference:
+    name: Exact anchor-compression reference model
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Reference-model tests
+        working-directory: ppc
+        run: PYTHONPATH=research python3 -m unittest discover -s research/tests -v
+
+      - name: Exhaustive binary smoke sweep
+        working-directory: ppc
+        run: |
+          PYTHONPATH=research python3 -m anchor_compression.exhaustive \
+            --max-length 7 \
+            --anchor-length 2 \
+            --min-match 2 \
+            --output /tmp/anchor-compression-exhaustive.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anchor-compression-exact-smoke
+          path: /tmp/anchor-compression-exhaustive.json

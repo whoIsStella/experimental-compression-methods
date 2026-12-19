@@ -1,0 +1,28 @@
+{
+  "artifact_sha256": "d2ee37ce2ccd7ef6df8cabaf337756c4344a01bcfc156b24810d562ccf027b39",
+  "baseline_source_sha256": "bc1a66ee23a1c51846739f43811a6d43b03b69fc803c41303aba444c551d5dba",
+  "comparisons_verified": 12,
+  "limitation": "Ideal unbounded full-block prefix-cache token-position counters only. No model quality, FLOPs, latency, energy, billing or live-serving behavior was measured.",
+  "method": "Brute-force longest common token prefix against every prior request; floor to complete blocks.",
+  "python_recorded": "3.13.5",
+  "python_verifier": "3.13.5",
+  "request_rows_verified": 432,
+  "runs_verified": 18,
+  "semantic_snapshots_verified": 72,
+  "status": "verified",
+  "tokenizers": {
+    "cl100k_base": {
+      "n_vocab": 100277,
+      "name": "cl100k_base",
+      "regex_sha256": "f021c3d976978e62ee64cdad150cc3405c2e3d6e3b40407850bb9e8d9eb65899",
+      "vocabulary_sha256": "fa116243e2c4d3d48356b0963c5a3221e22c3df48e81751d9ca503a94820170a"
+    },
+    "o200k_base": {
+      "n_vocab": 200019,
+      "name": "o200k_base",
+      "regex_sha256": "2d1b8dc11e89af71459b36004f698ab3693f59fd84f63e8ec2b49564ab857420",
+      "vocabulary_sha256": "ee5cb628b2320351b5cde9e3fda2b61d2607cc0ecaf8e7a27ebb92dc31a24bb8"
+    }
+  },
+  "workload_sha256": "84443911fd47a9acdecb05341a6ac603b097e702848e5a58157f2d5048ce135c"
+}
