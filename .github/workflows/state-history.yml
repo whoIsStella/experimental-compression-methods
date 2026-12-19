@@ -1,0 +1,28 @@
+name: State history checks
+on:
+  pull_request:
+    branches: [research/ppc-mo-reference]
+    paths:
+      - 'llm_efficiency/**'
+      - '.github/workflows/state-history.yml'
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check frozen data and failure handling without a model
+        working-directory: llm_efficiency
+        run: |
+          python -O state_history_workload.py --check
+          python -O -m unittest test_state_history_audit test_baseline test_state_history_typed_store
+      - name: Check the pinned tokenizer and event projections
+        working-directory: llm_efficiency
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -v
