@@ -140,6 +140,11 @@ against both groups. Verification checks the original files, manifest, source
 hashes, frame replay and summary arithmetic with the generating code. Re-run
 the solver in a separate output file to independently reproduce the search.
 
+The [directional cost study](diagnostics/README.md) separates the costs of
+seed placement, reference retention, frame metadata and adaptive order.
+It also tests whether a short frontier can lend unused capacity to the other
+side without restoring evicted bytes.
+
 ## Tests and dataset checks
 
 ```sh
