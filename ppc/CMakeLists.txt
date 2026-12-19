@@ -11,6 +11,6 @@ add_subdirectory(cpp)
 
 add_executable(ppc cli/main.cpp)
 target_link_libraries(ppc PRIVATE ppc_cpp)
-target_compile_options(ppc PRIVATE
-  $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -Werror>
-)
+if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+  target_compile_options(ppc PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
