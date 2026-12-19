@@ -58,10 +58,10 @@ def measure(data, k=2, minimum=2):
     sc = [p.phrase_equivalent_count for p in seqs]
     pc = [p.phrase_equivalent_count for p in splits]
     f, s, p = forward.phrase_count, min(sc), min(pc)
-    assert s <= p
-    assert sc[0] == pc[0]
-    if k <= minimum:
-        assert sc[0] == f
+    if any(x > y for x, y in zip(sc, pc, strict=True)):
+        raise ValueError("split cost below the sequential optimum")
+    if sc[0] != pc[0] or (k <= minimum and sc[0] != f):
+        raise ValueError("prefix costs disagree with the model")
     mid = (n - k) // 2
     bits_f = metadata_bits(forward.phrases, n)
     bits_s = metadata_bits(seq.phrases, n, anchor_length=k)

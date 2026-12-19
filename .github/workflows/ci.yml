@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-test:
     name: Build and test (${{ matrix.os }})
@@ -32,11 +35,20 @@ jobs:
 
       - name: Test Rust
         working-directory: ppc/rust
-        run: cargo test --workspace --release
+        run: cargo test --locked --workspace --release
 
       - name: Build Rust CLI
         working-directory: ppc/rust
-        run: cargo build --release -p ppc-cli
+        run: cargo build --locked --release -p ppc-cli
+
+      - name: Test both CLI implementations and the PPC1 window boundary
+        working-directory: ppc
+        env:
+          PPC_CPP: ./build/ppc
+          PPC_RUST: ./rust/target/release/ppc-rs
+        run: |
+          python3 bench/test_cli_io.py -v
+          python3 bench/check_parity.py --cpp "$PPC_CPP" --rust "$PPC_RUST"
 
   parity-benchmark:
     name: Cross-language parity and benchmark smoke test
@@ -62,8 +74,8 @@ jobs:
       - name: Build Rust
         working-directory: ppc/rust
         run: |
-          cargo test --workspace --release
-          cargo build --release -p ppc-cli
+          cargo test --locked --workspace --release
+          cargo build --locked --release -p ppc-cli
 
       - name: Generate deterministic corpus
         working-directory: ppc
@@ -92,7 +104,9 @@ jobs:
       - name: Benchmark smoke test
         working-directory: ppc
         run: |
-          python3 bench/run.py             --corpus bench/corpus             --ppc ./build/ppc             --outdir out_bench             --baselines gzip,zstd             --warmups 0             --trials 2
+          make -f bench/Makefile bench-test
+          make -f bench/Makefile bench WARMUPS=0 TRIALS=2
+          python3 -c 'import json, sys; sys.exit(bool(json.load(open("out_bench/summary.json"))["skipped_baselines"]))'
 
       - uses: actions/upload-artifact@v4
         with:
@@ -115,6 +129,18 @@ jobs:
         working-directory: ppc
         run: PYTHONPATH=research python3 -m unittest discover -s research/tests -v
 
+      - name: Verify archived R1 and ACR1 results with assertions disabled
+        env:
+          PYTHONPATH: ppc/research
+        run: |
+          python3 -O -m unittest discover -s ppc/research/tests -p 'test_*verifier.py' -v
+          python3 -O ppc/research/tests/verify_r1_results.py --results-root ppc/research/results --output /tmp/r1-check.json
+          python3 -O ppc/research/verify_cache_results.py --data-only --complete ppc/research/results/resident-cache-v1-2026-09-27
+      - name: Recompute all R1 anchor costs independently
+        run: |
+          python3 -m pip install numpy==2.3.5
+          python3 -O ppc/research/tests/verify_r1_profiles.py
+
       - name: Exhaustive binary smoke sweep
         working-directory: ppc
         run: |
@@ -127,4 +153,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: anchor-compression-exact-smoke
-          path: /tmp/anchor-compression-exhaustive.json
+          path: |
+            /tmp/anchor-compression-exhaustive.json
+            /tmp/r1-check.json

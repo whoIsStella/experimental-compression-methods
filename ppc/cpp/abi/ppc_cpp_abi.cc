@@ -5,12 +5,19 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <exception>
+#include <limits>
 #include <new>
 #include <string>
 #include <vector>
 
 namespace {
+
+static_assert(ppc::kDefaultMaxOutputSize == PPC_DEFAULT_MAX_OUTPUT_SIZE);
+constexpr std::uint64_t kMaxBufferSize = std::numeric_limits<std::ptrdiff_t>::max();
+
+bool valid_input(ppc_view_t in) {
+    return in.size <= kMaxBufferSize && (in.data != nullptr || in.size == 0);
+}
 
 ppc_status_t copy_to_output(
     const std::vector<std::uint8_t>& source,
@@ -45,7 +52,7 @@ ppc_status_t copy_to_output(
 extern "C" {
 
 void* ppc_malloc(std::uint64_t n) {
-    if (n == 0) {
+    if (n == 0 || n > kMaxBufferSize) {
         return nullptr;
     }
     return ::operator new[](static_cast<std::size_t>(n), std::nothrow);
@@ -68,7 +75,7 @@ ppc_status_t ppc_encode(
     ppc_buffer_t* out,
     const ppc_params_t* params
 ) {
-    if (out == nullptr || (in.data == nullptr && in.size != 0)) {
+    if (out == nullptr || !valid_input(in)) {
         return {PPC_BADARG, "bad arguments"};
     }
 
@@ -88,28 +95,44 @@ ppc_status_t ppc_encode(
             codec_params
         );
         return copy_to_output(encoded, out);
-    } catch (const std::exception&) {
+    } catch (const std::bad_alloc&) {
+        return {PPC_NOMEM, "allocation failed"};
+    } catch (...) {
         return {PPC_ERR, "encode failed"};
     }
 }
 
 ppc_status_t ppc_decode(ppc_view_t in, ppc_buffer_t* out) {
-    if (out == nullptr || in.data == nullptr) {
+    return ppc_decode_limited(in, out, PPC_DEFAULT_MAX_OUTPUT_SIZE);
+}
+
+ppc_status_t ppc_decode_limited(
+    ppc_view_t in,
+    ppc_buffer_t* out,
+    std::uint64_t max_output_size
+) {
+    if (out == nullptr || in.data == nullptr || !valid_input(in)) {
         return {PPC_BADARG, "bad arguments"};
     }
 
-    std::vector<std::uint8_t> decoded;
-    std::string error;
-    if (!ppc::decode_lz(
-        in.data,
-        static_cast<std::size_t>(in.size),
-        &decoded,
-        &error
-    )) {
-        return {PPC_ERR, "invalid compressed stream"};
+    try {
+        const auto limit = static_cast<std::size_t>(
+            std::min(max_output_size, kMaxBufferSize)
+        );
+        std::vector<std::uint8_t> decoded;
+        std::string error;
+        if (!ppc::decode_lz_limited(
+            in.data, static_cast<std::size_t>(in.size), &decoded, &error, limit
+        )) {
+            return {PPC_ERR, error == ppc::kOutputLimitError
+                ? ppc::kOutputLimitError : "invalid compressed stream"};
+        }
+        return copy_to_output(decoded, out);
+    } catch (const std::bad_alloc&) {
+        return {PPC_NOMEM, "allocation failed"};
+    } catch (...) {
+        return {PPC_ERR, "decode failed"};
     }
-
-    return copy_to_output(decoded, out);
 }
 
 }  // extern "C"

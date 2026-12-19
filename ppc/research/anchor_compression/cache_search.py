@@ -158,7 +158,8 @@ def exact_parse(data, *, mode='anchor', anchor_start=0, anchor_length=4,
                     cost = _token_cost(phrase, mode, n) + solve(*after)[0]
                     if best is None or cost < best:
                         best, chosen = cost, phrase
-        assert chosen is not None
+        if chosen is None:
+            raise RuntimeError("no valid extension from a nonterminal interval")
         return best, chosen
 
     left, right = a, a+k
@@ -173,7 +174,8 @@ def exact_parse(data, *, mode='anchor', anchor_start=0, anchor_length=4,
             right = phrase.target_end
     result = CachePlan(size=n, mode=mode, parameter=parameter,
                        anchor_start=a, anchor_length=k, phrases=tuple(phrases))
-    assert token_payload_cost(result) == _header_cost(mode, a, k, parameter)+optimum
+    if token_payload_cost(result) != _header_cost(mode, a, k, parameter) + optimum:
+        raise RuntimeError("recovered plan differs from the optimal cost")
     return result
 
 

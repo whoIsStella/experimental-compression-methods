@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
-#include <limits>
 #include <stdexcept>
 #include <unordered_map>
 #include <vector>
@@ -71,11 +70,33 @@ std::vector<std::uint8_t> encode_lz(
     );
 
     std::vector<std::uint8_t> out;
-    out.reserve(size + kHeaderSize);
+    // A match costs at most length - 1, covering the extra literal tag
+    // when it splits a run. An all-literal stream bounds the output.
+    const auto tags = size / kMaxLiteral + (size % kMaxLiteral != 0);
+    if (size > out.max_size() - kHeaderSize ||
+        tags > out.max_size() - kHeaderSize - size) {
+        throw std::length_error("input too large");
+    }
+    out.reserve(size + tags + kHeaderSize);
     out.insert(out.end(), std::begin(kMagic), std::end(kMagic));
     append_u64(out, static_cast<std::uint64_t>(size));
 
     std::unordered_map<std::uint32_t, std::size_t> last;
+    // Evict after looking up this position so distance == window is legal.
+    // An older occurrence must never evict a newer copy of the same key.
+    auto remember = [&](std::size_t i) {
+        if (size - i < kMinMatch) {
+            return;
+        }
+        if (i >= window) {
+            const auto expired = i - window;
+            const auto previous = last.find(key4(data + expired));
+            if (previous != last.end() && previous->second == expired) {
+                last.erase(previous);
+            }
+        }
+        last[key4(data + i)] = i;
+    };
     std::size_t literal_begin = 0;
     std::size_t pos = 0;
 
@@ -83,7 +104,7 @@ std::vector<std::uint8_t> encode_lz(
         std::size_t match_len = 0;
         std::size_t match_dist = 0;
 
-        if (pos + kMinMatch <= size) {
+        if (size - pos >= kMinMatch) {
             const std::uint32_t key = key4(data + pos);
             const auto it = last.find(key);
             if (it != last.end() && pos > it->second) {
@@ -117,17 +138,13 @@ std::vector<std::uint8_t> encode_lz(
 
             const std::size_t end = pos + match_len;
             for (std::size_t i = pos; i < end; ++i) {
-                if (i + kMinMatch <= size) {
-                    last[key4(data + i)] = i;
-                }
+                remember(i);
             }
 
             pos = end;
             literal_begin = pos;
         } else {
-            if (pos + kMinMatch <= size) {
-                last[key4(data + pos)] = pos;
-            }
+            remember(pos);
             ++pos;
 
             if (pos - literal_begin == kMaxLiteral) {
@@ -146,6 +163,16 @@ bool decode_lz(
     std::size_t size,
     std::vector<std::uint8_t>* output,
     std::string* error
+) {
+    return decode_lz_limited(data, size, output, error, kDefaultMaxOutputSize);
+}
+
+bool decode_lz_limited(
+    const std::uint8_t* data,
+    std::size_t size,
+    std::vector<std::uint8_t>* output,
+    std::string* error,
+    std::size_t max_output_size
 ) {
     auto fail = [&](const char* message) {
         if (error != nullptr) {
@@ -167,54 +194,60 @@ bool decode_lz(
     }
 
     const std::uint64_t expected64 = read_u64(data + 4);
-    if (expected64 > static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max())) {
+    if (expected64 > max_output_size) {
+        return fail(kOutputLimitError);
+    }
+    if (expected64 > output->max_size()) {
         return fail("decoded size is too large");
     }
     const std::size_t expected = static_cast<std::size_t>(expected64);
+    // A validation pass checks every extent and distance without reserving
+    // memory from an unverified header. The same parser emits on pass two.
+    auto walk = [&](bool emit) {
+        std::size_t i = kHeaderSize;
+        std::size_t produced = 0;
+        while (produced < expected) {
+            if (i >= size) {
+                return fail("truncated token stream");
+            }
+            const std::uint8_t tag = data[i++];
+            if ((tag & 0x80) == 0) {
+                const std::size_t len = static_cast<std::size_t>(tag) + 1;
+                if (len > size - i || len > expected - produced) {
+                    return fail("invalid literal run");
+                }
+                if (emit) {
+                    output->insert(output->end(), data + i, data + i + len);
+                }
+                i += len;
+                produced += len;
+            } else {
+                const std::size_t len = (tag & 0x7f) + kMinMatch;
+                if (size - i < 2) {
+                    return fail("truncated match");
+                }
+                const std::size_t dist =
+                    static_cast<std::size_t>(data[i])
+                    | (static_cast<std::size_t>(data[i + 1]) << 8);
+                i += 2;
+                if (dist == 0 || dist > produced || len > expected - produced) {
+                    return fail("invalid match");
+                }
+                if (emit) {
+                    for (std::size_t n = 0; n < len; ++n) {
+                        output->push_back((*output)[output->size() - dist]);
+                    }
+                }
+                produced += len;
+            }
+        }
+        return i == size || fail("trailing bytes");
+    };
+    if (!walk(false)) {
+        return false;
+    }
     output->reserve(expected);
-
-    std::size_t i = kHeaderSize;
-    while (output->size() < expected) {
-        if (i >= size) {
-            return fail("truncated token stream");
-        }
-
-        const std::uint8_t tag = data[i++];
-        if ((tag & 0x80) == 0) {
-            const std::size_t len = static_cast<std::size_t>(tag) + 1;
-            if (i + len > size || output->size() + len > expected) {
-                return fail("invalid literal run");
-            }
-            output->insert(output->end(), data + i, data + i + len);
-            i += len;
-        } else {
-            const std::size_t len = (tag & 0x7f) + kMinMatch;
-            if (i + 2 > size) {
-                return fail("truncated match");
-            }
-            const std::size_t dist =
-                static_cast<std::size_t>(data[i])
-                | (static_cast<std::size_t>(data[i + 1]) << 8);
-            i += 2;
-
-            if (
-                dist == 0
-                || dist > output->size()
-                || output->size() + len > expected
-            ) {
-                return fail("invalid match");
-            }
-
-            for (std::size_t n = 0; n < len; ++n) {
-                output->push_back((*output)[output->size() - dist]);
-            }
-        }
-    }
-
-    if (i != size) {
-        return fail("trailing bytes");
-    }
-    return true;
+    return walk(true);
 }
 
 }  // namespace ppc
