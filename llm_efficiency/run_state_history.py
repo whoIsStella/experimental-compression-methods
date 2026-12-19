@@ -9,6 +9,7 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import math
 from pathlib import Path
 import platform
 import random
@@ -16,11 +17,11 @@ import subprocess
 import time
 import urllib.request
 
-import tiktoken
 
 from baseline import vocabulary_hash
-from state_history import POLICIES, SYSTEM, exact_answer_equal, project, prompt, serialize
+from state_history import POLICIES, SYSTEM, exact_answer_equal, project, serialize
 from state_history_typed_store import materialize
+from state_history_workload import answer_query
 
 BASE = 'http://127.0.0.1:11434'
 MODEL = 'qwen3.5:0.8b'
@@ -30,6 +31,7 @@ OPTIONS = dict(temperature=0, seed=20260927, num_predict=96, num_ctx=8192,
 FORMAT = {'type':'object', 'properties':{'answer':{'type':['string','number','boolean','null','array'],
           'items':{'type':'string'}}}, 'required':['answer'], 'additionalProperties':False}
 RUN_POLICIES = POLICIES + ('typed_store',)
+WORKLOAD_SHA256 = 'd311430b73a881bb324de5ba46b52f9301abe6ef2aa52b70b701f6ab1f31d6af'
 
 
 def digest(raw):
@@ -60,9 +62,24 @@ def reject_constant(value):
     raise ValueError('non-JSON numeric constant: '+value)
 
 
+def unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate answer field")
+    return result
+
+
+def finite_number(raw):
+    value = float(raw)
+    if not math.isfinite(value):
+        raise ValueError("nonfinite answer")
+    return value
+
+
 def grade(response, expected):
     try:
-        value = json.loads(response, parse_constant=reject_constant)
+        value = json.loads(response, parse_constant=reject_constant, parse_float=finite_number,
+                           object_pairs_hook=unique_fields)
     except (ValueError, TypeError):
         return None, False, 'invalid_json'
     if not isinstance(value, dict) or set(value) != {'answer'}:
@@ -92,20 +109,56 @@ def summarize(rows):
     return dict(groups)
 
 
+def paired_vs_full(rows):
+    indexed = {(r["case_id"], r["policy"]): r for r in rows}
+    ids = {r["case_id"] for r in rows}
+    if (len(ids) != 24 or len(rows) != len(indexed)
+            or set(indexed) != {(case, policy) for case in ids for policy in RUN_POLICIES}):
+        raise ValueError("incomplete or duplicate case/policy matrix")
+    pairs = {}
+    for policy in RUN_POLICIES[1:]:
+        changes = dict(wins=0, ties=0, losses=0, prompt_tokens_saved=0, output_tokens_saved=0)
+        for case in ids:
+            arm, full = indexed[case, policy], indexed[case, "full"]
+            delta = int(arm["correct"]) - int(full["correct"])
+            changes[{-1: "losses", 0: "ties", 1: "wins"}[delta]] += 1
+            changes["prompt_tokens_saved"] += full["response"]["prompt_eval_count"] - arm["response"]["prompt_eval_count"]
+            changes["output_tokens_saved"] += full["response"]["eval_count"] - arm["response"]["eval_count"]
+        pairs[policy] = changes
+    return pairs
+
+
+def load_encoding():
+    import tiktoken
+    if importlib.metadata.version("tiktoken") != "0.12.0":
+        raise ValueError("the frozen protocol requires tiktoken 0.12.0")
+    return tiktoken.get_encoding("o200k_base")
+
+
+def append_record(stream, record):
+    stream.write(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
+    stream.flush()
+    os.fsync(stream.fileno())
+
+
 def run(output_dir):
-    here=Path(__file__).resolve().parent
-    root=here.parent
-    workload_path=here/'state_history_workload.json'
-    workload=json.loads(workload_path.read_text())
-    cases=workload['cases']
-    if len(cases)!=24:
-        raise ValueError('frozen diagnostic must contain 24 cases')
+    here = Path(__file__).resolve().parent
+    root = here.parent
+    raw = (here / 'state_history_workload.json').read_bytes()
+    if digest(raw) != WORKLOAD_SHA256:
+        raise ValueError('frozen workload digest mismatch')
+    cases = json.loads(raw)['cases']
+    if len(cases) != 24 or len({case['id'] for case in cases}) != 24:
+        raise ValueError('expected 24 distinct cases')
+    for case in cases:
+        if not exact_answer_equal(answer_query(case['events'], case['query']), case['expected']):
+            raise ValueError('full-history truth mismatch')
+    output_dir.mkdir(parents=True, exist_ok=False)
     models=api('/api/tags')['models']
     selected=next((m for m in models if m['name']==MODEL),None)
     if selected is None or selected['digest']!=DIGEST:
         raise ValueError('required installed local model digest does not match')
-    encoding=tiktoken.get_encoding('o200k_base')
-    output_dir.mkdir(parents=True,exist_ok=False)
+    encoding = load_encoding()
     sources=['baseline.py','state_history.py','state_history_typed_store.py','run_state_history.py','state_history_workload.py','state_history_workload.json']
     manifest=dict(schema='state-history-live-v1', model=selected,server=api('/api/version'),
                   options=OPTIONS,think=False,format=FORMAT,system=SYSTEM,
@@ -119,7 +172,8 @@ def run(output_dir):
                   expected_calls=len(cases)*len(RUN_POLICIES),start_time_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
                   request_policy='One local call per case/policy; case order shuffled; policy order cyclically rotated per case. No retries or recovery.',
                   evidence_boundary='Synthetic exact-answer diagnostic, one local quantized model. Prompt counts are reported by Ollama. Missing cached-token counters remain null. Timing is recorded, not a controlled latency comparison. No energy or general agent-performance claim.')
-    (output_dir/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    with (output_dir/'manifest.json').open('x', encoding='utf-8') as stream:
+        append_record(stream, manifest)
     order=list(cases)
     random.Random(20260927).shuffle(order)
     rows=[]
@@ -127,44 +181,56 @@ def run(output_dir):
         for case_number,case in enumerate(order):
             shift=case_number%len(RUN_POLICIES)
             for policy in RUN_POLICIES[shift:]+RUN_POLICIES[:shift]:
-                started=time.perf_counter()
+                started=time.process_time()
                 context_text,shown_ids=context_for(case['events'],policy,encoding)
-                projection_seconds=time.perf_counter()-started
+                projection_seconds=time.process_time()-started
                 text=context_text+'\nQUERY\n'+json.dumps(case['query'],ensure_ascii=False,separators=(',',':'))
                 request=dict(model=MODEL,system=SYSTEM,prompt=text,format=FORMAT,stream=False,
                              think=False,keep_alive='5m',options=OPTIONS)
                 request_hash=digest(json.dumps(request,sort_keys=True,separators=(',',':')).encode())
                 inflight=dict(case_id=case['id'],policy=policy,pid=os.getpid(),request_sha256=request_hash)
-                (output_dir/'inflight.json').write_text(json.dumps(inflight)+'\n')
-                started=time.perf_counter()
-                response=api('/api/generate',request)
-                request_seconds=time.perf_counter()-started
-                # Context token IDs duplicate the input and are not needed for
-                # provenance: the full prompt and response are stored instead.
-                response.pop('context',None)
-                response.setdefault('prompt_eval_cached_count',None)
-                if response.get('done') is not True:
-                    raise ValueError('server did not return a completed generation')
-                if type(response.get('prompt_eval_count')) is not int or type(response.get('eval_count')) is not int:
-                    raise ValueError('server did not supply token counts')
-                value,correct,status=grade(response.get('response'),case['expected'])
-                row=dict(case_id=case['id'],archetype=case['archetype'],policy=policy,
-                         shown_event_ids=shown_ids,prompt=text,
-                         context_o200k_tokens=len(encoding.encode_ordinary(context_text)),
-                         request_sha256=request_hash,prompt_sha256=digest(text.encode()),
-                         projection_seconds=projection_seconds,request_seconds=request_seconds,
-                         response=response,answer=value,correct=correct,parse_status=status)
-                stream.write(json.dumps(row,sort_keys=True,separators=(',',':'))+'\n')
-                stream.flush()
-                os.fsync(stream.fileno())
+                row = dict(case_id=case['id'], archetype=case['archetype'], policy=policy,
+                           shown_event_ids=shown_ids, prompt=text,
+                           context_o200k_tokens=len(encoding.encode_ordinary(context_text)),
+                           request_sha256=request_hash, prompt_sha256=digest(text.encode()),
+                           projection_seconds=projection_seconds, response=None)
+                with (output_dir/'inflight.json').open('x', encoding='utf-8') as marker:
+                    append_record(marker, inflight)
+                started = time.perf_counter()
+                try:
+                    response = api('/api/generate', request)
+                    row['request_seconds'] = time.perf_counter() - started
+                    row['response'] = response
+                    if (not isinstance(response, dict) or response.get('done') is not True
+                            or not isinstance(response.get('response'), str)):
+                        raise ValueError('incomplete generation')
+                    # Preserve the generated text, counters and timings. The context
+                    # token vector duplicates the prompt and is excluded by protocol.
+                    response.pop('context', None)
+                    response.setdefault('prompt_eval_cached_count', None)
+                    for field in ('prompt_eval_count', 'eval_count', 'prompt_eval_cached_count'):
+                        if field == 'prompt_eval_cached_count' and response[field] is None:
+                            continue
+                        if type(response.get(field)) is not int or response[field] < 0:
+                            raise ValueError(f'invalid or missing counter {field}')
+                    value, correct, status = grade(response.get('response'), case['expected'])
+                    row.update(answer=value, correct=correct, parse_status=status)
+                except (Exception, KeyboardInterrupt, SystemExit) as error:
+                    row.setdefault('request_seconds', time.perf_counter() - started)
+                    row['failure'] = dict(kind=type(error).__name__, message=str(error))
+                    append_record(stream, row)
+                    raise
+                append_record(stream, row)
                 rows.append(row)
                 (output_dir/'inflight.json').unlink()
                 print(json.dumps(dict(completed=len(rows),expected=manifest['expected_calls'],
                                       case=case['id'],policy=policy,correct=correct)),flush=True)
-    summary=dict(status='complete',calls=len(rows),policies=summarize(rows),
+    summary=dict(status='complete',calls=len(rows),paired_vs_full=paired_vs_full(rows),
+                 policies=summarize(rows),
                  responses_sha256=digest((output_dir/'responses.jsonl').read_bytes()),
                  manifest_sha256=digest((output_dir/'manifest.json').read_bytes()))
-    (output_dir/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    with (output_dir/'summary.json').open('x', encoding='utf-8') as stream:
+        append_record(stream, summary)
     return summary
 
 
