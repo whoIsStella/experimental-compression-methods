@@ -82,3 +82,10 @@ The memory limit counts reference positions only. It excludes the output
 sink, temporary token data, indexing, and the optimizer's working memory.
 This experiment measures byte cost on small blocks. It gives no speed or
 total memory guarantee.
+
+## Bounded selection
+
+The [short-block selector](selector/README.md) tries at most two adaptive
+plans after finding the best directional frame. It includes a standalone
+encoder, a compact decoder and paired CPU and byte comparisons against
+the exact solvers.
